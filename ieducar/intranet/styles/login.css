@@ -103,10 +103,10 @@ a {
 }
 
 .login-shell--split {
-  width: min(980px, calc(100% - 32px));
+  width: min(1040px, calc(100% - 32px));
   display: grid;
-  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.08fr);
-  gap: 18px;
+  grid-template-columns: minmax(300px, .9fr) minmax(0, 1.18fr);
+  gap: 20px;
   align-items: stretch;
   text-align: left;
 }
@@ -378,10 +378,11 @@ button.passkey .fa {
   padding: 12px 16px;
 }
 
+/* Conceito: canais temáticos — um serviço por faixa, cor do módulo */
 .public-modules {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   height: 100%;
   flex: 1 1 auto;
   min-height: 0;
@@ -390,7 +391,7 @@ button.passkey .fa {
 .public-modules-head {
   display: grid;
   gap: 4px;
-  padding-bottom: 2px;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgba(148, 163, 184, .28);
   flex: none;
 }
@@ -408,65 +409,66 @@ button.passkey .fa {
   display: block;
   margin: 0;
   padding: 0;
-  font-size: .92rem;
+  font-size: 1.12rem;
   font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: #334155;
+  letter-spacing: -.01em;
+  text-transform: none;
+  color: #1e293b;
   line-height: 1.2;
 }
 
 .public-modules-lead {
   margin: 0;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
   color: #64748b;
+  max-width: 36rem;
 }
 
-/* Validador — destaque Autenticidade, largura total, altura controlada */
+/* Autenticidade — canal principal */
 .public-modules a.public-module-featured {
   --pm-cor: #0e7f6c;
   text-decoration: none;
   color: #1e293b !important;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 18px;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
   flex: none;
-  min-height: 76px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--pm-cor) 32%, rgba(148, 163, 184, .3));
-  border-left: 4px solid var(--pm-cor);
+  min-height: 84px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--pm-cor) 28%, rgba(148, 163, 184, .28));
   background:
-    linear-gradient(115deg, color-mix(in srgb, var(--pm-cor) 14%, #fff) 0%, #fff 52%) !important;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--pm-cor) 12%, rgba(15, 23, 42, .04));
-  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--pm-cor) 18%, transparent), transparent 55%),
+    linear-gradient(180deg, #fff, color-mix(in srgb, var(--pm-cor) 6%, #fff)) !important;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--pm-cor) 10%, rgba(15, 23, 42, .04));
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 
 .public-modules a.public-module-featured:hover,
 .public-modules a.public-module-featured:focus {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--pm-cor) 48%, rgba(148, 163, 184, .35));
-  box-shadow: 0 14px 28px color-mix(in srgb, var(--pm-cor) 16%, rgba(15, 23, 42, .08));
+  box-shadow: 0 16px 32px color-mix(in srgb, var(--pm-cor) 16%, rgba(15, 23, 42, .08));
 }
 
 .public-modules a.public-module-featured .public-module-ico {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--pm-cor) 18%, #fff);
-  color: var(--pm-cor);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-cor) 20%, transparent);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--pm-cor) 88%, #0f172a), var(--pm-cor));
+  color: #fff;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--pm-cor) 32%, transparent);
 }
 
 .public-modules a.public-module-featured .public-module-ico .fa {
-  font-size: 20px;
-  color: var(--pm-cor);
+  font-size: 21px;
+  color: #fff;
 }
 
 .public-modules a.public-module-featured .public-module-copy {
@@ -480,26 +482,27 @@ button.passkey .fa {
   display: inline-flex;
   width: fit-content;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: #fff;
-  background: var(--pm-cor);
+  color: var(--pm-cor);
+  background: color-mix(in srgb, var(--pm-cor) 14%, #fff);
+  border: 1px solid color-mix(in srgb, var(--pm-cor) 22%, transparent);
 }
 
 .public-modules a.public-module-featured .public-module-copy strong {
-  font-size: .98rem;
+  font-size: 1.02rem;
   font-weight: 800;
   color: #0f172a;
   line-height: 1.2;
 }
 
 .public-modules a.public-module-featured .public-module-copy small {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.4;
   color: #475569;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -508,214 +511,215 @@ button.passkey .fa {
 }
 
 .public-modules a.public-module-featured .public-module-go {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
   color: var(--pm-cor);
-  opacity: .75;
-  font-size: 20px;
+  background: color-mix(in srgb, var(--pm-cor) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--pm-cor) 22%, transparent);
+  font-size: 14px;
   justify-self: end;
+  transition: background .15s ease, color .15s ease;
 }
 
-/* Grade: alturas iguais, sem buracos */
-.public-modules-grid {
-  --pm-cols: 2;
-  display: grid;
-  grid-template-columns: repeat(var(--pm-cols), minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+.public-modules a.public-module-featured:hover .public-module-go {
+  background: var(--pm-cor);
+  color: #fff;
+}
+
+/* Trilho: um canal por módulo, cor própria */
+.public-modules-rail {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   flex: 1 1 auto;
-  align-content: stretch;
   min-height: 0;
   width: 100%;
 }
 
-.public-modules a.public-module-tile {
+.public-modules a.public-module-channel {
   --pm-cor: #475569;
+  position: relative;
   text-decoration: none;
   color: #1e293b !important;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 108px;
-  height: 100%;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  align-items: start;
-  column-gap: 10px;
-  row-gap: 0;
-  padding: 12px 12px 0;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--pm-cor) 22%, rgba(148, 163, 184, .32));
+  grid-template-columns: 4px 44px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 72px;
+  padding: 12px 14px 12px 0;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--pm-cor) 18%, rgba(148, 163, 184, .3));
   background:
-    linear-gradient(165deg, color-mix(in srgb, var(--pm-cor) 12%, #fff) 0%, #fff 46%) !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, .04);
-  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    linear-gradient(90deg, color-mix(in srgb, var(--pm-cor) 10%, #fff) 0%, #fff 42%) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .035);
   overflow: hidden;
-  position: relative;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 
-.public-modules a.public-module-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--pm-cor), color-mix(in srgb, var(--pm-cor) 55%, #fff));
+.public-modules a.public-module-channel .public-module-accent {
+  align-self: stretch;
+  width: 4px;
+  margin: -12px 0;
+  border-radius: 14px 0 0 14px;
+  background: linear-gradient(180deg, var(--pm-cor), color-mix(in srgb, var(--pm-cor) 55%, #94a3b8));
 }
 
-.public-modules a.public-module-tile.has-processo {
-  border-color: color-mix(in srgb, var(--pm-cor) 38%, rgba(148, 163, 184, .28));
+.public-modules a.public-module-channel.has-processo {
+  border-color: color-mix(in srgb, var(--pm-cor) 36%, rgba(148, 163, 184, .28));
   box-shadow:
-    0 4px 12px rgba(15, 23, 42, .04),
-    0 0 0 1px color-mix(in srgb, var(--pm-cor) 12%, transparent);
+    0 4px 14px rgba(15, 23, 42, .04),
+    0 0 0 1px color-mix(in srgb, var(--pm-cor) 10%, transparent);
 }
 
-.public-modules a.public-module-tile:hover,
-.public-modules a.public-module-tile:focus {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--pm-cor) 42%, rgba(148, 163, 184, .4));
-  box-shadow: 0 14px 28px rgba(15, 23, 42, .1);
+.public-modules a.public-module-channel:hover,
+.public-modules a.public-module-channel:focus {
+  transform: translateX(2px);
+  border-color: color-mix(in srgb, var(--pm-cor) 42%, rgba(148, 163, 184, .35));
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--pm-cor) 12%, rgba(15, 23, 42, .08));
 }
 
-/* Balão de contagem — canto do card */
-.public-modules a.public-module-tile .public-module-balloon {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 2;
-  min-width: 1.55rem;
-  height: 1.55rem;
-  padding: 0 6px;
-  border-radius: 999px;
-  display: inline-grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  font-style: normal;
-  line-height: 1;
-  color: #fff;
-  background: var(--pm-cor);
-  border: 2px solid #fff;
-  box-shadow:
-    0 4px 10px color-mix(in srgb, var(--pm-cor) 35%, transparent),
-    0 1px 2px rgba(15, 23, 42, .12);
-}
-
-.public-modules a.public-module-tile .public-module-ico {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+.public-modules a.public-module-channel .public-module-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  flex: none;
-  grid-row: 1;
-  align-self: start;
-  margin-top: 2px;
   background: color-mix(in srgb, var(--pm-cor) 14%, #fff);
   color: var(--pm-cor);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-cor) 16%, transparent);
 }
 
-.public-modules a.public-module-tile .public-module-ico .fa {
-  font-size: 16px;
+.public-modules a.public-module-channel .public-module-ico .fa {
+  font-size: 17px;
   color: var(--pm-cor);
 }
 
-.public-modules a.public-module-tile .public-module-copy {
+.public-modules a.public-module-channel .public-module-copy {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   text-align: left;
-  grid-column: 2;
-  grid-row: 1;
-  padding-right: 1.7rem;
-  align-content: start;
 }
 
-.public-modules a.public-module-tile .public-module-copy strong {
-  font-size: 13px;
+.public-modules a.public-module-channel .public-module-copy strong {
+  font-size: .95rem;
   font-weight: 800;
   color: #0f172a;
   line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.public-modules a.public-module-channel .public-module-copy small {
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  word-break: break-word;
-}
-
-.public-modules a.public-module-tile .public-module-copy small {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
   color: #64748b;
-  word-break: break-word;
 }
 
-/* Faixa de status (processo em aberto) — altura reservada igual em todos */
-.public-modules a.public-module-tile .public-module-status {
-  grid-column: 1 / -1;
-  grid-row: 2;
+.public-modules a.public-module-channel .public-module-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 8px -12px 0;
-  padding: 7px 12px;
-  min-height: 30px;
-  border-top: 1px solid color-mix(in srgb, var(--pm-cor) 14%, rgba(148, 163, 184, .25));
-  background: color-mix(in srgb, var(--pm-cor) 7%, #fff);
-  color: #64748b;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  line-height: 1.2;
-}
-
-.public-modules a.public-module-tile .public-module-status .fa {
-  font-size: 8px;
-  color: #94a3b8;
+  justify-content: flex-end;
+  min-width: 5.5rem;
   flex: none;
 }
 
-.public-modules a.public-module-tile .public-module-status span {
+.public-modules a.public-module-channel .public-module-count {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pm-cor) 8%, #f8fafc);
+  border: 1px solid color-mix(in srgb, var(--pm-cor) 14%, rgba(148, 163, 184, .25));
+  color: #64748b;
+}
+
+.public-modules a.public-module-channel .public-module-count em {
+  font-style: normal;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: #334155;
+}
+
+.public-modules a.public-module-channel .public-module-count span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: lowercase;
+  max-width: 7rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
 }
 
-.public-modules a.public-module-tile .public-module-status.is-aberto {
+.public-modules a.public-module-channel .public-module-count.is-aberto {
+  background: color-mix(in srgb, var(--pm-cor) 14%, #fff);
+  border-color: color-mix(in srgb, var(--pm-cor) 28%, rgba(148, 163, 184, .2));
   color: var(--pm-cor);
-  background: color-mix(in srgb, var(--pm-cor) 12%, #fff);
-  border-top-color: color-mix(in srgb, var(--pm-cor) 22%, rgba(148, 163, 184, .2));
 }
 
-.public-modules a.public-module-tile .public-module-status.is-aberto .fa {
+.public-modules a.public-module-channel .public-module-count.is-aberto em {
   color: var(--pm-cor);
+}
+
+.public-modules a.public-module-channel .public-module-period {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.public-modules a.public-module-channel .public-module-period .fa {
+  color: var(--pm-cor);
+  opacity: .85;
 }
 
 @media (max-width: 860px) {
-  .public-modules-grid {
-    grid-template-columns: repeat(var(--pm-cols, 2), minmax(0, 1fr));
-  }
-
   .public-modules a.public-module-featured {
-    grid-template-columns: 44px minmax(0, 1fr) 16px;
-    min-height: 72px;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    min-height: 76px;
+    gap: 12px;
   }
 }
 
 @media (max-width: 520px) {
   .public-modules a.public-module-featured {
-    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
   }
 
   .public-modules a.public-module-featured .public-module-go {
     display: none;
+  }
+
+  .public-modules a.public-module-channel {
+    grid-template-columns: 4px 40px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: 8px;
+    padding-right: 12px;
+  }
+
+  .public-modules a.public-module-channel .public-module-meta {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+    min-width: 0;
   }
 }
 
@@ -1102,7 +1106,7 @@ body.login-scene #footer {
     -webkit-backdrop-filter: blur(18px);
   }
 
-  /* Mobile: cards em grade full-width, mesma altura, sem carrossel */
+  /* Mobile: trilho em coluna full-width */
   .public-modules {
     display: flex;
     flex-direction: column;
@@ -1117,7 +1121,7 @@ body.login-scene #footer {
   .public-modules-head {
     display: grid !important;
     gap: 2px;
-    padding-bottom: 6px;
+    padding-bottom: 8px;
   }
 
   .public-modules-lead {
@@ -1125,13 +1129,10 @@ body.login-scene #footer {
   }
 
   .public-modules-title {
-    font-size: .82rem;
+    font-size: 1rem;
   }
 
-  .public-modules-grid {
-    display: grid !important;
-    grid-template-columns: repeat(var(--pm-cols, 1), minmax(0, 1fr));
-    grid-auto-rows: 1fr;
+  .public-modules-rail {
     gap: 8px;
     width: 100%;
   }
@@ -1139,12 +1140,12 @@ body.login-scene #footer {
   .public-modules a.public-module-featured {
     width: 100%;
     min-width: 0;
-    min-height: 68px;
+    min-height: 70px;
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr);
     align-items: center;
     gap: 10px;
-    padding: 11px 12px;
+    padding: 12px;
     border-radius: 14px;
     text-align: left;
   }
@@ -1162,82 +1163,59 @@ body.login-scene #footer {
     -webkit-line-clamp: 1;
   }
 
-  .public-modules a.public-module-tile {
+  .public-modules a.public-module-featured .public-module-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .public-modules a.public-module-featured .public-module-ico .fa {
+    font-size: 17px;
+  }
+
+  .public-modules a.public-module-channel {
     width: 100%;
     min-width: 0;
-    min-height: 96px;
-    height: 100%;
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    align-items: start;
-    padding: 11px 11px 0;
-    margin: 0;
+    min-height: 64px;
+    grid-template-columns: 4px 38px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 11px 12px 11px 0;
     border-radius: 12px;
-    text-align: left;
-    flex: none;
   }
 
-  .public-modules a.public-module-tile::before {
-    display: block;
-  }
-
-  .public-modules a.public-module-tile .public-module-balloon {
-    top: 6px;
-    right: 6px;
-    min-width: 1.4rem;
-    height: 1.4rem;
-    font-size: 10px;
-  }
-
-  .public-modules a.public-module-featured .public-module-ico,
-  .public-modules a.public-module-tile .public-module-ico {
+  .public-modules a.public-module-channel .public-module-ico {
     width: 38px;
     height: 38px;
     border-radius: 11px;
-    margin: 0;
-    grid-row: 1;
-    align-self: start;
   }
 
-  .public-modules a.public-module-featured .public-module-ico .fa,
-  .public-modules a.public-module-tile .public-module-ico .fa {
+  .public-modules a.public-module-channel .public-module-ico .fa {
     font-size: 15px;
   }
 
-  .public-modules a.public-module-featured .public-module-copy,
-  .public-modules a.public-module-tile .public-module-copy {
-    display: grid;
-    width: auto;
-    min-width: 0;
-    text-align: left;
-    grid-column: 2;
-    padding-right: 1.5rem;
+  .public-modules a.public-module-channel .public-module-copy strong {
+    font-size: .9rem;
   }
 
-  .public-modules a.public-module-featured .public-module-copy strong,
-  .public-modules a.public-module-tile .public-module-copy strong {
-    display: -webkit-box;
+  .public-modules a.public-module-channel .public-module-copy small {
     -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.25;
-    color: #0f172a;
-  }
-
-  .public-modules a.public-module-tile .public-module-copy small {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
     font-size: 11px;
   }
 
-  .public-modules a.public-module-tile .public-module-status {
-    display: flex;
-    margin: 8px -11px 0;
-    padding: 6px 11px;
-    min-height: 28px;
+  .public-modules a.public-module-channel .public-module-meta {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+
+  .public-modules a.public-module-channel .public-module-count {
+    grid-auto-flow: column;
+    align-items: center;
+    column-gap: 8px;
+    padding: 5px 9px;
+  }
+
+  .public-modules a.public-module-channel .public-module-count em {
+    font-size: .95rem;
   }
 
   /* Demais itens (rodapé institucional) seguem normais */
@@ -1314,29 +1292,21 @@ body.login-scene #footer {
     width: 100%;
   }
 
-  .public-modules-grid {
-    gap: 8px;
-  }
-
   .public-modules a.public-module-featured,
-  .public-modules a.public-module-tile {
+  .public-modules a.public-module-channel {
     width: 100%;
     min-width: 0;
   }
 
-  .public-modules a.public-module-tile {
-    min-height: 92px;
-  }
-
   .public-modules a.public-module-featured .public-module-ico,
-  .public-modules a.public-module-tile .public-module-ico {
+  .public-modules a.public-module-channel .public-module-ico {
     width: 36px;
     height: 36px;
     border-radius: 10px;
   }
 
   .public-modules a.public-module-featured .public-module-copy strong,
-  .public-modules a.public-module-tile .public-module-copy strong {
+  .public-modules a.public-module-channel .public-module-copy strong {
     font-size: 12.5px;
   }
 }
@@ -1357,7 +1327,7 @@ body.login-scene #footer {
   }
 
   .public-modules a.public-module-featured,
-  .public-modules a.public-module-tile {
+  .public-modules a.public-module-channel {
     width: 100%;
     min-width: 0;
   }
