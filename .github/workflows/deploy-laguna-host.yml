@@ -203,14 +203,27 @@ jobs:
             composer dump-autoload -o --no-interaction || true
           fi
           php_bin artisan package:discover --ansi || true
-          if php_bin artisan list --raw 2>/dev/null | grep -qx 'pmd:tela'; then
+          # artisan list --raw = "comando\\tdescricao" — não usar grep -x na linha inteira.
+          if php_bin artisan list --raw 2>/dev/null | awk '{print $1}' | grep -qx 'pmd:tela'; then
+            echo '::group::pmd:tela'
             php_bin artisan pmd:tela || true
+            echo '::endgroup::'
+          else
+            echo '::notice::pmd:tela indisponível neste host'
           fi
-          if php_bin artisan list --raw 2>/dev/null | grep -qx 'pmd:inscricoes'; then
+          if php_bin artisan list --raw 2>/dev/null | awk '{print $1}' | grep -qx 'pmd:inscricoes'; then
+            echo '::group::pmd:inscricoes'
             php_bin artisan pmd:inscricoes || true
+            echo '::endgroup::'
+          else
+            echo '::notice::pmd:inscricoes indisponível neste host'
           fi
-          if php_bin artisan list --raw 2>/dev/null | grep -qx 'pmd:menu'; then
+          if php_bin artisan list --raw 2>/dev/null | awk '{print $1}' | grep -qx 'pmd:menu'; then
+            echo '::group::pmd:menu'
             php_bin artisan pmd:menu || true
+            echo '::endgroup::'
+          else
+            echo '::notice::pmd:menu indisponível neste host'
           fi
           php_bin artisan view:clear || true
           php_bin artisan cache:clear || true
