@@ -108,7 +108,7 @@
             </div>
         </div>
     @endif
-    <section class="hero-painel-v2{{ $avisosSeguranca !== [] ? ' hero-painel-v2--com-lembrete' : '' }}" aria-label="Boas-vindas e caixa do dia">
+    <section class="hero-painel-v2{{ $avisosSeguranca !== [] ? ' hero-painel-v2--com-lembrete' : '' }}" aria-label="{{ $caixaItens !== [] ? 'Boas-vindas e caixa do dia' : 'Boas-vindas' }}">
         <div class="hero-topo">
             <div class="hero-copy hero-copy--{{ $periodo }}" data-periodo="{{ $periodo }}">
                 <span class="hero-periodo" title="{{ $periodoRotulo }}" aria-label="Período: {{ $periodoRotulo }}">
@@ -147,6 +147,7 @@
             @endif
         </div>
 
+        @if($caixaItens !== [])
         <article class="prio-card hero-caixa" aria-label="Caixa do dia" id="caixa-dia-root" data-por-pagina="{{ $caixaPorPaginaDia }}" data-usuario="{{ $uidCaixa }}">
             <header class="prio-head-row">
                 <div>
@@ -188,14 +189,15 @@
                 </div>
             </div>
 
-            <ul class="lista lista-compacta" id="caixa-dia-lista" @if($caixaItens === []) hidden @endif></ul>
-            <p class="vazio" id="caixa-dia-vazio" @if($caixaItens !== []) hidden @endif>Nada pendente.</p>
+            <ul class="lista lista-compacta" id="caixa-dia-lista"></ul>
+            <p class="vazio" id="caixa-dia-vazio" hidden>Nada pendente.</p>
             <div class="ls-painel__rodape ls-painel__rodape--caixa-dia">
                 <p class="ls-painel__mais" id="caixa-dia-resumo">Mostrando 0 de 0</p>
                 <nav class="ls-paginacao" id="caixa-dia-paginacao" aria-label="Páginas da caixa do dia"></nav>
             </div>
             <script type="application/json" id="caixa-dia-catalogo">@json($caixaItens)</script>
         </article>
+        @endif
     </section>
 
     @php
@@ -680,6 +682,10 @@
       var paginaItens = filtrados.slice(ini, ini + porPaginaCaixa);
       var ativos = catalogoCaixa.filter(function (item) { return !feitosCaixa[idCaixa(item)]; }).length;
 
+      /* Sem pendências: oculta o bloco inteiro (incl. após marcar tudo como feito). */
+      caixaRoot.hidden = ativos === 0;
+      if (ativos === 0) return;
+
       if (elCaixaCount) elCaixaCount.textContent = String(ativos);
       if (elCaixaLista) {
         elCaixaLista.innerHTML = paginaItens.map(renderCaixaItem).join('');
@@ -687,11 +693,7 @@
       }
       if (elCaixaVazio) {
         elCaixaVazio.hidden = total > 0;
-        if (ativos === 0) {
-          elCaixaVazio.textContent = catalogoCaixa.length === 0 ? 'Nada pendente.' : 'Tudo feito por aqui.';
-        } else {
-          elCaixaVazio.textContent = 'Nenhum item com esses filtros.';
-        }
+        elCaixaVazio.textContent = 'Nenhum item com esses filtros.';
       }
 
       var mostrando = paginaItens.length;
