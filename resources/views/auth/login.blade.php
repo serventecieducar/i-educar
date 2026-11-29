@@ -1,38 +1,47 @@
 @extends('layout.public')
 
 @section('content')
-    <h2>Acesse sua conta</h2>
+    <header class="login-form-head">
+        <span class="login-form-kicker">Credenciais</span>
+        <h2>Acesse sua conta</h2>
+        <p class="login-form-lead">Matrícula e senha dos servidores da rede municipal.</p>
+    </header>
+
     @if(config('legacy.config.url_cadastro_usuario'))
-        <div>Não possui uma conta? <a target="_blank" href="{{ config('legacy.config.url_cadastro_usuario') }}" rel="noopener">Crie sua conta agora</a>.</div>
+        <div class="login-cadastro">Não possui uma conta? <a target="_blank" href="{{ config('legacy.config.url_cadastro_usuario') }}" rel="noopener">Crie sua conta agora</a>.</div>
     @endif
 
     <form action="{{ Asset::get('login') }}" method="post" id="form-login">
 
-        <label for="login">Matrícula:</label>
-        <input type="text" name="login" id="login" value="{{ old('login') }}">
+        <label for="login">Matrícula</label>
+        <input type="text" name="login" id="login" value="{{ old('login') }}" autocomplete="username" autofocus>
 
-        <label for="password">Senha:</label>
+        <label for="password">Senha</label>
         <div class="password-field">
-            <input type="password" name="password" id="password">
-            <i class="fa fa-eye-slash" id="eye" onclick="showPassword()" onkeyup="showPassword()" aria-hidden="true"></i>
+            <input type="password" name="password" id="password" autocomplete="current-password">
+            <i class="fa fa-eye-slash" id="eye" onclick="showPassword()" onkeyup="showPassword()" role="button" tabindex="0" aria-label="Mostrar ou ocultar senha"></i>
         </div>
 
-        <div class="login-actions">
-            <button id="form-login-submit" type="submit" class="submit">Entrar</button>
+        <div class="login-form-foot">
+            <p class="login-form-hint"><i class="fa fa-lock" aria-hidden="true"></i> Acesso interno da SME — use a matrícula institucional.</p>
 
-            @includeIf('prematricula::auth.login-button')
-            @includeIf('transporte-escolar::auth.login-button')
-        </div>
+            <div class="login-actions">
+                <button id="form-login-submit" type="submit" class="submit">Entrar</button>
+                @if(View::exists('seguranca::partials.login-passkey'))
+                    @include('seguranca::partials.login-passkey')
+                @endif
+            </div>
 
-        <div class="remember">
-            <a href="{{ route('password.request') }}">Esqueceu sua senha?</a>
+            <div class="remember">
+                <a href="{{ route('password.request') }}">Esqueceu sua senha?</a>
+            </div>
         </div>
 
         @if(config('services.passport.enabled'))
         <div id="sso" style="display: block;">
-            <div style="border-top: 1px solid #DDDDDD; margin-top: 1.5rem; padding: 1.5rem 0 0; position: relative">
-                <span style="position: absolute; top: -.75rem; width: 50px; background: white; left: calc(50% - 25px); text-align: center; color: #999999">OU</span>
-                <a href="{{ route('socialite.redirect') }}?intended={{ session()->get('url.intended') }}" style="padding: .75rem 1.25rem; background: #0052f5; text-align: center; color: white; display: block; border-radius: 3px">
+            <div style="border-top: 1px solid #e2e8f0; margin-top: 1.25rem; padding: 1.25rem 0 0; position: relative">
+                <span style="position: absolute; top: -.7rem; width: 50px; background: white; left: calc(50% - 25px); text-align: center; color: #94a3b8; font-size: 12px; font-weight: 700">OU</span>
+                <a href="{{ route('socialite.redirect') }}?intended={{ session()->get('url.intended') }}" style="padding: .8rem 1.25rem; background: #0052f5; text-align: center; color: white; display: block; border-radius: 10px; font-weight: 700">
                     {{ config('services.passport.label') }}
                 </a>
             </div>
@@ -84,4 +93,8 @@
             });
         </script>
     @endif
+@endsection
+
+@section('aside')
+    @include('auth.partials.public-modules')
 @endsection
