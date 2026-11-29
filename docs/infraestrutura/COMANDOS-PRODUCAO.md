@@ -437,15 +437,14 @@ Documentação completa: `packages/buriti/i-educar-setup-package/docs/COMANDOS-A
 Conforme a [documentação de Task Scheduling](https://laravel.com/docs/scheduling), o servidor deve ter **uma** entrada no crontab do usuário da aplicação. O Laravel dispara as rotinas definidas em `app/Console/Kernel.php` (ex.: `papeis-temporarios:revogar-expirados` diário às 01:20).
 
 ```cron
-* * * * * cd /var/www/ieducar && php artisan schedule:run >> /dev/null 2>&1
+* * * * * www-data cd /var/www/ieducar && php artisan schedule:run >> /dev/null 2>&1
 ```
+
+Em VPS, preferir `/etc/cron.d/ieducar-laravel-schedule` (campo usuário obrigatório). Alternativa: `sudo crontab -u www-data -e` sem o campo `www-data` na linha.
 
 ```bash
-sudo crontab -u www-data -e   # cole a linha acima
-sudo crontab -u www-data -l
 cd /var/www/ieducar && sudo -u www-data php artisan schedule:list
 ```
-
 ---
 
 ## Ordem mínima sugerida (deploy típico)
