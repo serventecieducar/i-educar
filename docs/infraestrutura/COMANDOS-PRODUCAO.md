@@ -17,6 +17,7 @@ Referência rápida para atualizar código, dependências, caches e o módulo de
 | 1 | [Atualizar o core](#1-atualizar-o-core-este-repositório) |
 | 2 | [Dependências Composer](#2-dependências-composer) |
 | 3 | [Pacote de relatórios](#3-pacote-de-relatórios-i-educar-reports-package) |
+| 3.1 | [Módulo Power BI / BIS](#31-módulo-power-bi--bis-i-educar-bis-package) |
 | 4–7 | [Laravel, FPM, permissões, fila](#4-laravel-caches-e-optimização) |
 | 8–12 | [Jasper, instalações múltiplas, fork 2.11](#8-relacionado-com-jasper--relatórios) |
 | — | [Ordem mínima sugerida (deploy)](#ordem-mínima-sugerida-deploy-típico) |
@@ -102,6 +103,50 @@ php artisan community:reports:install
 ```
 
 Opções úteis: `--no-compile`, `--no-migrate` se precisares de controlar passos.
+
+---
+
+## 3.0 Otimizar Laguna (containers + DB + caches)
+
+Após exportações pesadas (ex.: PDF de servidores) ou saturação do host:
+
+```bash
+bash scripts/otimizar-laguna
+# ou
+php artisan laguna:otimizar
+# só caches/DB, sem Docker:
+php artisan laguna:otimizar --sem-docker
+```
+
+Serviços religados por padrão: `postgres redis fpm nginx horizon php`. Conexão runtime: `laguna`.
+
+No RH → Servidores, prefira **CSV/XLSX**; PDF fica limitado a 100 registros para não travar o Dompdf.
+
+---
+
+## 3.1 Módulo Power BI / BIS (`i-educar-bis-package`)
+
+Pacote em `packages/serventec/i-educar-bis-package` · org: https://github.com/i-Educar/i-educar-powerbi-package
+
+Ritual automatizado (composer path, migrate, assets):
+
+```bash
+bash scripts/instalar-bis
+# ou
+php artisan bis:instalar
+```
+
+Passos manuais equivalentes:
+
+```bash
+git clone https://github.com/i-Educar/i-educar-powerbi-package.git packages/serventec/i-educar-bis-package
+php composer.phar plug-and-play
+php composer.phar update serventec/i-educar-bis-package consoletvs/charts --no-interaction
+php artisan migrate --force
+php artisan vendor:publish --tag=bis-assets --force
+```
+
+Habilite o pacote em `config/tenants.local.php` → `packages['serventec/i-educar-bis-package']`. Menu: **Escola → BI** (`/bis`).
 
 ---
 
@@ -384,6 +429,22 @@ php artisan ieducar:atividades-complementares-ef --apenas-turmas --anos=2025,202
 ```
 
 Documentação completa: `packages/buriti/i-educar-setup-package/docs/COMANDOS-ARTISAN.md`.
+
+---
+
+## Agendador Laravel (crontab)
+
+Conforme a [documentação de Task Scheduling](https://laravel.com/docs/scheduling), o servidor deve ter **uma** entrada no crontab do usuário da aplicação. O Laravel dispara as rotinas definidas em `app/Console/Kernel.php` (ex.: `papeis-temporarios:revogar-expirados` diário às 01:20).
+
+```cron
+* * * * * cd /var/www/ieducar && php artisan schedule:run >> /dev/null 2>&1
+```
+
+```bash
+sudo crontab -u www-data -e   # cole a linha acima
+sudo crontab -u www-data -l
+cd /var/www/ieducar && sudo -u www-data php artisan schedule:list
+```
 
 ---
 

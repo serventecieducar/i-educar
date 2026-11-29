@@ -25,6 +25,7 @@ on:
       - 'app/Policies/ProcessPolicy.php'
       - 'app/Services/UserDashboardService.php'
       - 'app/Services/MenuCacheService.php'
+      - 'app/Console/Kernel.php'
       - 'config/app.php'
       - 'composer.json'
       - '.github/workflows/deploy-laguna-host.yml'
@@ -54,10 +55,10 @@ jobs:
         run: |
           set -euo pipefail
           # Allowlist estrita — não sync de árvore inteira.
-          ALLOW='resources/views/dashboard|app/Menu.php|app/Policies/ProcessPolicy.php|app/Services/UserDashboardService.php|app/Services/MenuCacheService.php|app/Http/Controllers/IdiarioSsoController.php|config/app.php|composer.json'
+          ALLOW='resources/views/dashboard|app/Menu.php|app/Policies/ProcessPolicy.php|app/Services/UserDashboardService.php|app/Services/MenuCacheService.php|app/Http/Controllers/IdiarioSsoController.php|app/Console/Kernel.php|config/app.php|composer.json'
           if [ -z "${INPUT_PATHS//[[:space:]]/}" ]; then
             if [ "$EVENT_NAME" = "push" ]; then
-              INPUT_PATHS='resources/views/dashboard,app/Menu.php,app/Policies/ProcessPolicy.php,app/Services/UserDashboardService.php,app/Services/MenuCacheService.php,app/Http/Controllers/IdiarioSsoController.php,config/app.php,composer.json'
+              INPUT_PATHS='resources/views/dashboard,app/Menu.php,app/Policies/ProcessPolicy.php,app/Services/UserDashboardService.php,app/Services/MenuCacheService.php,app/Http/Controllers/IdiarioSsoController.php,app/Console/Kernel.php,config/app.php,composer.json'
             else
               INPUT_PATHS='resources/views/dashboard'
             fi
