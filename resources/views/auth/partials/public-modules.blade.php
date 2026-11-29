@@ -33,16 +33,6 @@
                     <span class="public-module-tag">Autenticidade</span>
                     <strong>{{ $validador['titulo'] }}</strong>
                     <small>{{ $validador['descricao'] ?? 'Confira se um documento emitido pela SME é autêntico, pelo QR Code ou pelo código impresso.' }}</small>
-                    @if(!empty($validador['regra']) || !empty($validador['periodo']))
-                        <span class="public-module-meta">
-                            @if(!empty($validador['periodo']))
-                                <span><i class="fa fa-calendar-o" aria-hidden="true"></i> {{ $validador['periodo'] }}</span>
-                            @endif
-                            @if(!empty($validador['regra']))
-                                <span><i class="fa fa-shield" aria-hidden="true"></i> {{ $validador['regra'] }}</span>
-                            @endif
-                        </span>
-                    @endif
                 </span>
                 <span class="public-module-go" aria-hidden="true"><i class="fa fa-angle-right"></i></span>
             </a>
@@ -55,12 +45,19 @@
                         $badge = is_array($modulo['contador'] ?? null) ? $modulo['contador'] : null;
                         $titulo = (string) ($modulo['titulo'] ?? '');
                         $desc = trim((string) ($modulo['descricao'] ?? ''));
+                        $temProcesso = $badge !== null && (int) ($badge['valor'] ?? 0) > 0;
+                        $rotuloStatus = $badge['rotulo'] ?? ($temProcesso ? 'em aberto' : 'sem processos');
                     @endphp
-                    <a class="{{ $modulo['css_class'] }} public-module-card public-module-tile"
+                    <a class="{{ $modulo['css_class'] }} public-module-card public-module-tile{{ $temProcesso ? ' has-processo' : '' }}"
                        href="{{ $modulo['url'] }}"
                        style="--pm-cor: {{ $modulo['cor'] ?? '#475569' }}"
                        title="{{ $desc !== '' ? $desc : $titulo }}"
                        role="listitem">
+                        @if($badge !== null)
+                            <span class="public-module-balloon" title="{{ $badge['rotulo'] }} — {{ $badge['valor'] }}">
+                                {{ $badge['valor'] }}
+                            </span>
+                        @endif
                         <span class="public-module-ico" aria-hidden="true"><i class="fa {{ $modulo['icone'] }}"></i></span>
                         <span class="public-module-copy">
                             <strong>{{ $titulo }}</strong>
@@ -68,21 +65,18 @@
                                 <small>{{ $desc }}</small>
                             @endif
                         </span>
-                        @if($badge !== null)
-                            <span class="public-module-badge" title="{{ $badge['rotulo'] }}">
-                                <em>{{ $badge['valor'] }}</em>
-                                <span>{{ $badge['rotulo'] }}</span>
-                            </span>
-                        @elseif(!empty($modulo['periodo']) || !empty($modulo['regra']))
-                            <span class="public-module-meta">
-                                @if(!empty($modulo['periodo']))
-                                    <span><i class="fa fa-calendar-o" aria-hidden="true"></i> {{ $modulo['periodo'] }}</span>
-                                @endif
-                                @if(!empty($modulo['regra']))
-                                    <span><i class="fa fa-unlock-alt" aria-hidden="true"></i> {{ $modulo['regra'] }}</span>
-                                @endif
-                            </span>
-                        @endif
+                        <span class="public-module-status{{ $temProcesso ? ' is-aberto' : '' }}">
+                            @if($badge !== null)
+                                <i class="fa {{ $temProcesso ? 'fa-circle' : 'fa-circle-o' }}" aria-hidden="true"></i>
+                                <span>{{ $rotuloStatus }}</span>
+                            @elseif(!empty($modulo['periodo']))
+                                <i class="fa fa-calendar-o" aria-hidden="true"></i>
+                                <span>{{ $modulo['periodo'] }}</span>
+                            @else
+                                <i class="fa fa-external-link" aria-hidden="true"></i>
+                                <span>Acesso público</span>
+                            @endif
+                        </span>
                     </a>
                 @endforeach
             </div>
@@ -97,16 +91,23 @@
       function fit() {
         var w = grid.clientWidth || (root ? root.clientWidth : 0);
         if (w < 40 || n < 1) return;
-        var minCard = w < 420 ? 140 : (w < 720 ? 150 : 168);
-        var cols = Math.max(1, Math.floor((w + 8) / (minCard + 8)));
-        cols = Math.min(cols, n);
-        /* Evita sobrar 1 card sozinho com 3 colunas quando há 4 itens, etc. */
-        if (n > cols) {
-          var resto = n % cols;
-          if (resto === 1 && cols > 1) {
-            cols = Math.max(1, cols - 1);
+        var cols;
+        if (w < 360) {
+          cols = 1;
+        } else if (w < 520) {
+          cols = Math.min(2, n);
+        } else {
+          var minCard = w < 720 ? 150 : 168;
+          cols = Math.max(1, Math.floor((w + 8) / (minCard + 8)));
+          cols = Math.min(cols, n);
+          if (n > cols) {
+            var resto = n % cols;
+            if (resto === 1 && cols > 1) cols = Math.max(1, cols - 1);
           }
         }
+        /* Distribui sem sobrar coluna vazia: 3 itens → 3 cols se couber, senão 1. */
+        if (n === 3 && w >= 520 && w < 720) cols = 3;
+        if (n === 3 && w < 520) cols = 1;
         grid.style.setProperty('--pm-cols', String(cols));
         grid.dataset.pmCols = String(cols);
       }
