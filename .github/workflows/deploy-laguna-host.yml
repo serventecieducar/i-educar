@@ -34,6 +34,7 @@ on:
       - 'app/Console/Commands/PreMatriculaInscricoesCommand.php'
       - 'app/Console/Kernel.php'
       - 'config/app.php'
+      - 'config/frontier.php'
       - 'composer.json'
       - '.github/workflows/deploy-laguna-host.yml'
 
@@ -62,10 +63,10 @@ jobs:
         run: |
           set -euo pipefail
           # Allowlist estrita — não sync de árvore inteira.
-          ALLOW='resources/views/dashboard|resources/views/auth|resources/views/layout/public.blade.php|ieducar/intranet/styles/login.css|app/Menu.php|app/Policies/ProcessPolicy.php|app/Services/UserDashboardService.php|app/Services/MenuCacheService.php|app/Support/PublicModuleRegistry.php|app/Http/Controllers/IdiarioSsoController.php|app/Console/Commands/PreMatriculaTelaCommand.php|app/Console/Commands/PreMatriculaMenuCommand.php|app/Console/Commands/PreMatriculaInscricoesCommand.php|app/Console/Kernel.php|config/app.php|composer.json'
+          ALLOW='resources/views/dashboard|resources/views/auth|resources/views/layout/public.blade.php|ieducar/intranet/styles/login.css|app/Menu.php|app/Policies/ProcessPolicy.php|app/Services/UserDashboardService.php|app/Services/MenuCacheService.php|app/Support/PublicModuleRegistry.php|app/Http/Controllers/IdiarioSsoController.php|app/Console/Commands/PreMatriculaTelaCommand.php|app/Console/Commands/PreMatriculaMenuCommand.php|app/Console/Commands/PreMatriculaInscricoesCommand.php|app/Console/Kernel.php|config/app.php|config/frontier.php|composer.json'
           if [ -z "${INPUT_PATHS//[[:space:]]/}" ]; then
             if [ "$EVENT_NAME" = "push" ]; then
-              INPUT_PATHS='resources/views/dashboard,resources/views/auth,resources/views/layout/public.blade.php,ieducar/intranet/styles/login.css,app/Menu.php,app/Policies/ProcessPolicy.php,app/Services/UserDashboardService.php,app/Services/MenuCacheService.php,app/Support/PublicModuleRegistry.php,app/Http/Controllers/IdiarioSsoController.php,app/Console/Commands/PreMatriculaTelaCommand.php,app/Console/Commands/PreMatriculaMenuCommand.php,app/Console/Commands/PreMatriculaInscricoesCommand.php,app/Console/Kernel.php,config/app.php,composer.json'
+              INPUT_PATHS='resources/views/dashboard,resources/views/auth,resources/views/layout/public.blade.php,ieducar/intranet/styles/login.css,app/Menu.php,app/Policies/ProcessPolicy.php,app/Services/UserDashboardService.php,app/Services/MenuCacheService.php,app/Support/PublicModuleRegistry.php,app/Http/Controllers/IdiarioSsoController.php,app/Console/Commands/PreMatriculaTelaCommand.php,app/Console/Commands/PreMatriculaMenuCommand.php,app/Console/Commands/PreMatriculaInscricoesCommand.php,app/Console/Kernel.php,config/app.php,config/frontier.php,composer.json'
             else
               INPUT_PATHS='resources/views/dashboard'
             fi
@@ -227,6 +228,26 @@ jobs:
           else
             echo '::notice::pmd:menu indisponível neste host'
           fi
+          # Garante FRONTIER_* mesmo quando o user SSH não grava .env (sudo).
+          echo '::group::frontier-env'
+          ensure_env() {
+            key="\$1"
+            val="\$2"
+            if [ ! -f .env ]; then
+              echo "::warning::.env ausente — skip \$key"
+              return 0
+            fi
+            if grep -q "^\${key}=" .env 2>/dev/null; then
+              sudo sed -i "s|^\${key}=.*|\${key}=\${val}|" .env
+            else
+              printf '%s=%s\n' "\$key" "\$val" | sudo tee -a .env >/dev/null
+            fi
+            echo "ok \$key=\$val"
+          }
+          ensure_env FRONTIER_ENDPOINT '/pre-matricula-digital'
+          ensure_env FRONTIER_VIEWS_PATH 'packages/portabilis/pre-matricula-digital/dist'
+          ensure_env FRONTIER_VIEW 'frontier::index'
+          echo '::endgroup::'
           php_bin artisan view:clear || true
           php_bin artisan cache:clear || true
           php_bin artisan config:clear || true
