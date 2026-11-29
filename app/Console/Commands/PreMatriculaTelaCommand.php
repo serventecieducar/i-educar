@@ -67,19 +67,28 @@ class PreMatriculaTelaCommand extends Command
             }
         }
 
-        file_put_contents($arquivo, $conteudo);
+        if (@file_put_contents($arquivo, $conteudo) === false) {
+            $this->warn('Não foi possível gravar FRONTIER_* em .env; confira permissões do arquivo.');
+        }
     }
 
     private function liberarLeitura(string $diretorio): void
     {
-        chmod($diretorio, 0755);
+        // Em deploy CI o dono dos arquivos pode não ser o mesmo do PHP-FPM;
+        // falha de chmod não pode interromper publish/FRONTIER.
+        if (!@chmod($diretorio, 0755)) {
+            $this->warn('Não foi possível ajustar permissão de ' . $diretorio);
+        }
 
         $arquivos = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($diretorio, FilesystemIterator::SKIP_DOTS)
         );
 
         foreach ($arquivos as $arquivo) {
-            chmod($arquivo->getPathname(), $arquivo->isDir() ? 0755 : 0644);
+            $modo = $arquivo->isDir() ? 0755 : 0644;
+            if (!@chmod($arquivo->getPathname(), $modo)) {
+                // silencioso por arquivo — o aviso do diretório já sinaliza limitação
+            }
         }
     }
 }
