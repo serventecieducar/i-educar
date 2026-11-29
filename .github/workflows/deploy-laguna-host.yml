@@ -29,6 +29,9 @@ on:
       - 'app/Services/UserDashboardService.php'
       - 'app/Services/MenuCacheService.php'
       - 'app/Support/PublicModuleRegistry.php'
+      - 'app/Console/Commands/PreMatriculaTelaCommand.php'
+      - 'app/Console/Commands/PreMatriculaMenuCommand.php'
+      - 'app/Console/Commands/PreMatriculaInscricoesCommand.php'
       - 'app/Console/Kernel.php'
       - 'config/app.php'
       - 'composer.json'
@@ -59,10 +62,10 @@ jobs:
         run: |
           set -euo pipefail
           # Allowlist estrita — não sync de árvore inteira.
-          ALLOW='resources/views/dashboard|resources/views/auth|resources/views/layout/public.blade.php|ieducar/intranet/styles/login.css|app/Menu.php|app/Policies/ProcessPolicy.php|app/Services/UserDashboardService.php|app/Services/MenuCacheService.php|app/Support/PublicModuleRegistry.php|app/Http/Controllers/IdiarioSsoController.php|app/Console/Kernel.php|config/app.php|composer.json'
+          ALLOW='resources/views/dashboard|resources/views/auth|resources/views/layout/public.blade.php|ieducar/intranet/styles/login.css|app/Menu.php|app/Policies/ProcessPolicy.php|app/Services/UserDashboardService.php|app/Services/MenuCacheService.php|app/Support/PublicModuleRegistry.php|app/Http/Controllers/IdiarioSsoController.php|app/Console/Commands/PreMatriculaTelaCommand.php|app/Console/Commands/PreMatriculaMenuCommand.php|app/Console/Commands/PreMatriculaInscricoesCommand.php|app/Console/Kernel.php|config/app.php|composer.json'
           if [ -z "${INPUT_PATHS//[[:space:]]/}" ]; then
             if [ "$EVENT_NAME" = "push" ]; then
-              INPUT_PATHS='resources/views/dashboard,resources/views/auth,resources/views/layout/public.blade.php,ieducar/intranet/styles/login.css,app/Menu.php,app/Policies/ProcessPolicy.php,app/Services/UserDashboardService.php,app/Services/MenuCacheService.php,app/Support/PublicModuleRegistry.php,app/Http/Controllers/IdiarioSsoController.php,app/Console/Kernel.php,config/app.php,composer.json'
+              INPUT_PATHS='resources/views/dashboard,resources/views/auth,resources/views/layout/public.blade.php,ieducar/intranet/styles/login.css,app/Menu.php,app/Policies/ProcessPolicy.php,app/Services/UserDashboardService.php,app/Services/MenuCacheService.php,app/Support/PublicModuleRegistry.php,app/Http/Controllers/IdiarioSsoController.php,app/Console/Commands/PreMatriculaTelaCommand.php,app/Console/Commands/PreMatriculaMenuCommand.php,app/Console/Commands/PreMatriculaInscricoesCommand.php,app/Console/Kernel.php,config/app.php,composer.json'
             else
               INPUT_PATHS='resources/views/dashboard'
             fi
@@ -200,6 +203,15 @@ jobs:
             composer dump-autoload -o --no-interaction || true
           fi
           php_bin artisan package:discover --ansi || true
+          if php_bin artisan list --raw 2>/dev/null | grep -qx 'pmd:tela'; then
+            php_bin artisan pmd:tela || true
+          fi
+          if php_bin artisan list --raw 2>/dev/null | grep -qx 'pmd:inscricoes'; then
+            php_bin artisan pmd:inscricoes || true
+          fi
+          if php_bin artisan list --raw 2>/dev/null | grep -qx 'pmd:menu'; then
+            php_bin artisan pmd:menu || true
+          fi
           php_bin artisan view:clear || true
           php_bin artisan cache:clear || true
           php_bin artisan config:clear || true
