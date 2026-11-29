@@ -39,10 +39,12 @@
         if ($chaveCurta !== '') {
             $vistos[$chaveCurta] = true;
         }
+        $tituloItem = (string) ($a['titulo'] ?? '');
         $caixaItens[] = [
+            'id' => 'atencao:'.substr(hash('sha256', ($a['filtro'] ?? '').'|'.$tituloItem.'|'.($a['url'] ?? '')), 0, 16),
             'tipo' => (string) ($a['tipo'] ?? 'atencao'),
             'filtro' => (string) ($a['filtro'] ?? 'atencao'),
-            'titulo' => $a['titulo'],
+            'titulo' => $tituloItem,
             'detalhe' => $a['detalhe'] ?? '',
             'tom' => $a['tom'] ?? 'info',
             'icone' => $a['icone'] ?? 'fa-exclamation-circle',
@@ -57,10 +59,12 @@
             continue;
         }
         $vistos[$chaveCurta] = true;
+        $tituloNotif = (string) ($n['texto'] ?? '');
         $caixaItens[] = [
+            'id' => 'notif:'.substr(hash('sha256', $tituloNotif.'|'.($n['link'] ?? '').'|'.($n['quando'] ?? '')), 0, 16),
             'tipo' => 'notif',
             'filtro' => 'notif',
-            'titulo' => $n['texto'],
+            'titulo' => $tituloNotif,
             'detalhe' => $n['quando'] ?? '',
             'tom' => ! empty($n['lida']) ? 'ok' : 'alerta',
             'icone' => ! empty($n['lida']) ? 'fa-envelope-open' : 'fa-envelope',
@@ -94,59 +98,60 @@
             ?? (class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\DataHora::class)
                 ? \iEducar\Packages\BuritiLagunaAmbiente\Support\DataHora::absoluto(now())
                 : now()->format('d/m/Y H:i'));
-        $caixaPorPaginaDia = 2;
+        $caixaPorPaginaDia = 5;
+        $uidCaixa = (int) (auth()->id() ?? 0);
     @endphp
     @if(session('seguranca.aviso_login') && $avisosSeguranca !== [])
         <div class="flash alerta hero-seguranca-flash" role="alert">
             <i class="fa fa-shield" aria-hidden="true"></i>
             <div>
                 <strong>Atenção de segurança</strong>
-                <span>Há pendências na sua conta (senha e/ou duplo fator). Veja o lembrete ao lado das boas-vindas.</span>
+                <span>Há pendências na sua conta (senha e/ou duplo fator). Veja o lembrete no topo do painel.</span>
             </div>
         </div>
     @endif
     <section class="hero-painel-v2{{ $avisosSeguranca !== [] ? ' hero-painel-v2--com-lembrete' : '' }}" aria-label="Boas-vindas e caixa do dia">
-        <div class="hero-copy hero-copy--{{ $periodo }}" data-periodo="{{ $periodo }}">
-            <span class="hero-periodo" title="{{ $periodoRotulo }}" aria-label="Período: {{ $periodoRotulo }}">
-                <i class="fa {{ $periodoIcone }}" aria-hidden="true"></i>
-            </span>
-            <p class="brand-mark">
-                <span class="brand-mark__entidade">{{ $municipio }}</span>
-                <span class="brand-mark__sep" aria-hidden="true"></span>
-                <span class="brand-mark__ano">{{ $anoLetivo }}</span>
-            </p>
-            <h1 class="hero-papel">{{ $papelCurto }}</h1>
-            <p class="lead">{{ $escopoCurto }}</p>
-            @if(!empty($dados['papel_temporario']))
-                <p class="hero-papel-extra" role="status" style="margin:.75rem 0 0;padding:.65rem .85rem;border-radius:8px;background:#ecfdf5;color:#065f46;font-size:.92rem;line-height:1.4;max-width:36rem">
-                    <i class="fa fa-users" aria-hidden="true"></i>
-                    {{ $dados['papel_temporario'] }}
-                </p>
+        <div class="hero-topo">
+            <div class="hero-copy hero-copy--{{ $periodo }}" data-periodo="{{ $periodo }}">
+                <span class="hero-periodo" title="{{ $periodoRotulo }}" aria-label="Período: {{ $periodoRotulo }}">
+                    <i class="fa {{ $periodoIcone }}" aria-hidden="true"></i>
+                </span>
+                <div class="hero-copy__texto">
+                    <p class="brand-mark">
+                        <span class="brand-mark__entidade">{{ $municipio }}</span>
+                        <span class="brand-mark__sep" aria-hidden="true"></span>
+                        <span class="brand-mark__ano">{{ $anoLetivo }}</span>
+                    </p>
+                    <h1 class="hero-papel">{{ $papelCurto }}</h1>
+                    <p class="lead">{{ $escopoCurto }}</p>
+                </div>
+                @if(!empty($dados['papel_temporario']))
+                    <p class="hero-papel-extra" role="status">
+                        <i class="fa fa-users" aria-hidden="true"></i>
+                        {{ $dados['papel_temporario'] }}
+                    </p>
+                @endif
+            </div>
+
+            @if($avisosSeguranca !== [])
+                <aside class="hero-lembrete-mfa" role="status" aria-label="Lembrete de segurança">
+                    <div class="hero-lembrete-mfa__cabeca">
+                        <p class="hero-lembrete-mfa__kicker"><i class="fa fa-shield" aria-hidden="true"></i> Segurança</p>
+                        <a class="hero-lembrete-mfa__cta" href="{{ url('/seguranca/minha') }}">Resolver <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                    <div class="hero-lembrete-mfa__lista">
+                        @foreach($avisosSeguranca as $av)
+                            <a class="hero-lembrete-mfa__item tom-{{ $av['tom'] ?? 'alerta' }}" href="{{ $av['url'] ?? url('/seguranca/minha') }}" title="{{ $av['detalhe'] ?? $av['titulo'] }}">
+                                <i class="fa {{ $av['icone'] ?? 'fa-shield' }}" aria-hidden="true"></i>
+                                <strong>{{ $av['titulo'] }}</strong>
+                            </a>
+                        @endforeach
+                    </div>
+                </aside>
             @endif
         </div>
 
-        @if($avisosSeguranca !== [])
-            <aside class="hero-lembrete-mfa" role="status" aria-label="Lembrete de segurança">
-                <p class="hero-lembrete-mfa__kicker"><i class="fa fa-shield" aria-hidden="true"></i> Segurança</p>
-                <h2 class="hero-lembrete-mfa__titulo">Lembrete</h2>
-                <div class="hero-lembrete-mfa__lista">
-                    @foreach($avisosSeguranca as $av)
-                        <a class="hero-lembrete-mfa__item tom-{{ $av['tom'] ?? 'alerta' }}" href="{{ $av['url'] ?? url('/seguranca/minha') }}">
-                            <i class="fa {{ $av['icone'] ?? 'fa-shield' }}" aria-hidden="true"></i>
-                            <span>
-                                <strong>{{ $av['titulo'] }}</strong>
-                                @if(!empty($av['detalhe']))
-                                    <small>{{ $av['detalhe'] }}</small>
-                                @endif
-                            </span>
-                        </a>
-                    @endforeach
-                </div>
-                <a class="hero-lembrete-mfa__cta" href="{{ url('/seguranca/minha') }}">Configurar MFA <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
-            </aside>
-        @endif
-
-        <article class="prio-card hero-caixa" aria-label="Caixa do dia" id="caixa-dia-root" data-por-pagina="{{ $caixaPorPaginaDia }}">
+        <article class="prio-card hero-caixa" aria-label="Caixa do dia" id="caixa-dia-root" data-por-pagina="{{ $caixaPorPaginaDia }}" data-usuario="{{ $uidCaixa }}">
             <header class="prio-head-row">
                 <div>
                     <p class="sec-kicker">Hoje</p>
@@ -598,7 +603,7 @@
 @push('scripts')
 <script>
 (function () {
-  /* ---- Caixa do dia: filtros + paginação ---- */
+  /* ---- Caixa do dia: filtros + paginação + marcar como feito ---- */
   var caixaRoot = document.getElementById('caixa-dia-root');
   if (caixaRoot) {
     var rawCaixa = document.getElementById('caixa-dia-catalogo');
@@ -606,12 +611,18 @@
     try { catalogoCaixa = JSON.parse(rawCaixa ? rawCaixa.textContent : '[]'); } catch (e) { catalogoCaixa = []; }
     if (!Array.isArray(catalogoCaixa)) catalogoCaixa = [];
     var estadoCaixa = { filtro: '', tom: '', pagina: 1 };
-    var porPaginaCaixa = Math.max(2, parseInt(caixaRoot.getAttribute('data-por-pagina') || '2', 10) || 2);
+    var porPaginaCaixa = Math.max(3, parseInt(caixaRoot.getAttribute('data-por-pagina') || '5', 10) || 5);
     var elCaixaLista = document.getElementById('caixa-dia-lista');
     var elCaixaVazio = document.getElementById('caixa-dia-vazio');
     var elCaixaCount = document.getElementById('caixa-dia-count');
     var elCaixaResumo = document.getElementById('caixa-dia-resumo');
     var elCaixaPag = document.getElementById('caixa-dia-paginacao');
+    var storageKeyCaixa = 'painel-caixa-dia-feitos:' + (caixaRoot.getAttribute('data-usuario') || '0');
+    var feitosCaixa = {};
+    try {
+      var salvos = JSON.parse(localStorage.getItem(storageKeyCaixa) || '{}');
+      if (salvos && typeof salvos === 'object') feitosCaixa = salvos;
+    } catch (e) { feitosCaixa = {}; }
 
     function escapeCaixa(s) {
       return String(s == null ? '' : s)
@@ -619,8 +630,24 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function idCaixa(item) {
+      return String(item.id || (item.tipo || '') + ':' + (item.titulo || ''));
+    }
+
+    function persistirFeitos() {
+      try { localStorage.setItem(storageKeyCaixa, JSON.stringify(feitosCaixa)); } catch (e) {}
+    }
+
+    function marcarFeito(id) {
+      if (!id) return;
+      feitosCaixa[id] = Date.now();
+      persistirFeitos();
+      renderCaixa();
+    }
+
     function filtrarCaixa() {
       return catalogoCaixa.filter(function (item) {
+        if (feitosCaixa[idCaixa(item)]) return false;
         if (estadoCaixa.filtro && String(item.filtro || item.tipo || '') !== estadoCaixa.filtro) return false;
         if (estadoCaixa.tom && String(item.tom || '') !== estadoCaixa.tom) return false;
         return true;
@@ -630,14 +657,20 @@
     function renderCaixaItem(item) {
       var url = item.url || '';
       var cta = item.cta || 'Abrir';
+      var id = idCaixa(item);
       return (
-        '<li class="atencao ' + escapeCaixa(item.tom || 'info') + '">' +
+        '<li class="atencao ' + escapeCaixa(item.tom || 'info') + '" data-caixa-id="' + escapeCaixa(id) + '">' +
           '<span class="ico"><i class="fa ' + escapeCaixa(item.icone || 'fa-exclamation-circle') + '"></i></span>' +
-          '<div>' +
+          '<div class="caixa-dia-texto">' +
             '<strong>' + escapeCaixa(item.titulo || '') + '</strong>' +
             (item.detalhe ? ('<small>' + escapeCaixa(item.detalhe) + '</small>') : '') +
           '</div>' +
-          (url ? ('<a class="botao claro" href="' + escapeCaixa(url) + '">' + escapeCaixa(cta) + '</a>') : '') +
+          '<div class="caixa-dia-acoes">' +
+            (url ? ('<a class="botao claro" href="' + escapeCaixa(url) + '">' + escapeCaixa(cta) + '</a>') : '') +
+            '<button type="button" class="botao caixa-dia-feito" data-caixa-feito="' + escapeCaixa(id) + '" title="Marcar como feito" aria-label="Marcar como feito">' +
+              '<i class="fa fa-check" aria-hidden="true"></i><span>Feito</span>' +
+            '</button>' +
+          '</div>' +
         '</li>'
       );
     }
@@ -645,30 +678,33 @@
     function renderCaixa() {
       var filtrados = filtrarCaixa();
       var total = filtrados.length;
-      var ultima = Math.max(1, Math.ceil(total / porPaginaCaixa));
+      var ultima = Math.max(1, Math.ceil(total / porPaginaCaixa) || 1);
       if (estadoCaixa.pagina > ultima) estadoCaixa.pagina = ultima;
       var ini = (estadoCaixa.pagina - 1) * porPaginaCaixa;
       var paginaItens = filtrados.slice(ini, ini + porPaginaCaixa);
+      var ativos = catalogoCaixa.filter(function (item) { return !feitosCaixa[idCaixa(item)]; }).length;
 
-      if (elCaixaCount) elCaixaCount.textContent = String(total);
+      if (elCaixaCount) elCaixaCount.textContent = String(ativos);
       if (elCaixaLista) {
         elCaixaLista.innerHTML = paginaItens.map(renderCaixaItem).join('');
         elCaixaLista.hidden = total === 0;
       }
       if (elCaixaVazio) {
         elCaixaVazio.hidden = total > 0;
-        elCaixaVazio.textContent = catalogoCaixa.length === 0
-          ? 'Nada pendente.'
-          : 'Nenhum item com esses filtros.';
+        if (ativos === 0) {
+          elCaixaVazio.textContent = catalogoCaixa.length === 0 ? 'Nada pendente.' : 'Tudo feito por aqui.';
+        } else {
+          elCaixaVazio.textContent = 'Nenhum item com esses filtros.';
+        }
       }
 
       var mostrando = paginaItens.length;
       var de = total === 0 ? 0 : ini + 1;
       var ate = ini + mostrando;
       if (elCaixaResumo) {
-        elCaixaResumo.textContent = total === catalogoCaixa.length
-          ? ('Mostrando ' + (total ? (de + '–' + ate) : '0') + ' de ' + catalogoCaixa.length)
-          : ('Mostrando ' + (total ? (de + '–' + ate) : '0') + ' de ' + total + ' filtrados · ' + catalogoCaixa.length + ' no total');
+        elCaixaResumo.textContent = total === ativos
+          ? ('Mostrando ' + (total ? (de + '–' + ate) : '0') + ' de ' + ativos)
+          : ('Mostrando ' + (total ? (de + '–' + ate) : '0') + ' de ' + total + ' filtrados · ' + ativos + ' pendentes');
       }
 
       if (elCaixaPag) {
@@ -702,6 +738,15 @@
           elCaixaPag.appendChild(next);
         }
       }
+    }
+
+    if (elCaixaLista) {
+      elCaixaLista.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-caixa-feito]');
+        if (!btn || !elCaixaLista.contains(btn)) return;
+        ev.preventDefault();
+        marcarFeito(btn.getAttribute('data-caixa-feito') || '');
+      });
     }
 
     caixaRoot.querySelectorAll('[data-caixa-filtro]').forEach(function (btn) {

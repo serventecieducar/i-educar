@@ -476,16 +476,16 @@
 
         /* —— Painel v2: compacto —— */
         .painel-v2 { display: grid; gap: 14px; }
-        /* Linha boas-vindas (+ lembrete MFA) + caixa: ritmo −20% */
+        /* Topo fino (boas-vindas + MFA) + caixa em largura total */
         .hero-painel-v2 {
-            --hero-pad-y: 10px;
-            --hero-pad-x: 11px;
-            --hero-title: clamp(0.9rem, 1.35vw, 1.08rem);
-            --hero-lead: 0.72rem;
-            --hero-mark: 0.68rem;
+            --hero-pad-y: 8px;
+            --hero-pad-x: 12px;
+            --hero-title: clamp(0.86rem, 1.1vw, 1rem);
+            --hero-lead: 0.7rem;
+            --hero-mark: 0.64rem;
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-            gap: 6px;
+            grid-template-columns: 1fr;
+            gap: 8px;
             align-items: stretch;
             padding: 0 !important;
             background: transparent !important;
@@ -494,8 +494,15 @@
             box-shadow: none !important;
             border-radius: 0;
         }
-        .hero-painel-v2--com-lembrete {
-            grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr) minmax(0, 1.2fr);
+        .hero-topo {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+            align-items: stretch;
+            min-width: 0;
+        }
+        .hero-painel-v2--com-lembrete .hero-topo {
+            grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.85fr);
         }
         .hero-painel-v2 .hero-copy {
             /* Período = identidade visual (cor/ícone), sem texto de saudação */
@@ -504,13 +511,13 @@
             position: relative;
             overflow: hidden;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 3px;
-            height: 100%;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 14px;
             min-height: 0;
             box-sizing: border-box;
-            padding: var(--hero-pad-y) var(--hero-pad-x);
+            padding: 7px 12px 7px 14px;
             border-radius: 10px;
             border: 1px solid color-mix(in srgb, var(--hero-periodo) 20%, var(--linha));
             border-left: 3px solid var(--hero-periodo);
@@ -518,6 +525,15 @@
                 linear-gradient(135deg, var(--hero-periodo-soft) 0%, var(--superficie) 42%, color-mix(in srgb, var(--clara) 35%, var(--mix-branco)) 100%);
             box-shadow: var(--sombra);
             min-width: 0;
+        }
+        .hero-copy__texto {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 10px;
+            min-width: 0;
+            flex: 1 1 auto;
+            padding-right: 28px;
         }
         .hero-painel-v2 .hero-copy--manha {
             --hero-periodo: #1a7a6a;
@@ -537,31 +553,42 @@
         }
         .hero-periodo {
             position: absolute;
-            top: 7px;
-            right: 7px;
-            width: 24px;
-            height: 24px;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
             border-radius: 999px;
             display: grid;
             place-items: center;
             color: #fff;
             background: var(--hero-periodo);
-            box-shadow: 0 3px 8px color-mix(in srgb, var(--hero-periodo) 28%, transparent);
-            font-size: .68rem;
+            box-shadow: 0 2px 6px color-mix(in srgb, var(--hero-periodo) 28%, transparent);
+            font-size: .62rem;
             opacity: .92;
         }
         .hero-painel-v2 .brand-mark {
             margin: 0;
-            display: flex;
+            display: inline-flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 6px 8px;
+            gap: 5px 7px;
             font-size: var(--hero-mark);
             font-weight: 750;
             letter-spacing: .04em;
             text-transform: none;
             color: var(--suave);
-            padding-right: 32px;
+            line-height: 1.25;
+            max-width: 100%;
+        }
+        .hero-papel-extra {
+            margin: 0;
+            flex: 1 1 100%;
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: #ecfdf5;
+            color: #065f46;
+            font-size: .74rem;
             line-height: 1.35;
             max-width: 100%;
         }
@@ -598,21 +625,29 @@
             font-size: var(--hero-title);
             font-weight: 800;
             letter-spacing: -.02em;
-            line-height: 1.2;
+            line-height: 1.15;
             color: var(--tinta);
+            white-space: nowrap;
         }
         .hero-lembrete-mfa {
             min-width: 0;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            padding: var(--hero-pad-y) var(--hero-pad-x);
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 10px;
             border-radius: 10px;
             border: 1px solid color-mix(in srgb, var(--ambar, #b86e00) 28%, var(--linha));
             background:
                 linear-gradient(145deg, color-mix(in srgb, #fff6e8 80%, var(--mix-branco)) 0%, var(--superficie) 70%);
             box-shadow: var(--sombra);
+        }
+        .hero-lembrete-mfa__cabeca {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
         .hero-lembrete-mfa__kicker {
             margin: 0;
@@ -634,36 +669,41 @@
             color: var(--tinta);
         }
         .hero-lembrete-mfa__lista {
-            display: grid;
+            display: flex;
+            flex-wrap: wrap;
             gap: 4px;
-            margin-top: 2px;
         }
         .hero-lembrete-mfa__item {
-            display: grid;
-            grid-template-columns: 20px 1fr;
-            gap: 6px;
-            align-items: start;
-            padding: 5px 7px;
-            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            max-width: 100%;
+            padding: 3px 7px 3px 4px;
+            border-radius: 999px;
             text-decoration: none;
             color: inherit;
             border: 1px solid color-mix(in srgb, var(--ambar, #b86e00) 22%, var(--linha));
             background: color-mix(in srgb, #fff 55%, var(--superficie));
         }
         .hero-lembrete-mfa__item i {
-            width: 20px; height: 20px; border-radius: 6px;
+            width: 18px; height: 18px; border-radius: 999px;
             display: grid; place-items: center;
             background: color-mix(in srgb, var(--ambar, #b86e00) 16%, #fff);
             color: var(--ambar, #b86e00);
-            font-size: .68rem;
+            font-size: .62rem;
+            flex: none;
         }
         .hero-lembrete-mfa__item strong {
-            display: block; font-size: .72rem; line-height: 1.25; color: var(--tinta);
+            display: block;
+            font-size: .68rem;
+            line-height: 1.2;
+            color: var(--tinta);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 14rem;
         }
-        .hero-lembrete-mfa__item small {
-            display: block; margin-top: 1px; font-size: .64rem; color: var(--suave); line-height: 1.3;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-        }
+        .hero-lembrete-mfa__item small { display: none; }
         .hero-lembrete-mfa__item.tom-erro {
             border-color: color-mix(in srgb, var(--erro) 30%, var(--linha));
             background: color-mix(in srgb, var(--erro-fundo) 75%, var(--superficie));
@@ -673,35 +713,38 @@
             color: var(--erro);
         }
         .hero-lembrete-mfa__cta {
-            margin-top: auto;
-            align-self: flex-start;
-            font-size: .68rem;
+            margin: 0;
+            font-size: .66rem;
             font-weight: 700;
             color: var(--ambar, #b86e00);
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding-top: 2px;
+            gap: 4px;
+            white-space: nowrap;
+            flex: none;
         }
         .hero-lembrete-mfa__cta:hover { text-decoration: underline; }
         .hero-painel-v2 .lead {
             margin: 0;
             color: var(--suave);
             font-size: var(--hero-lead);
-            line-height: 1.35;
-            max-width: 22rem;
+            line-height: 1.25;
+            max-width: none;
             font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .hero-caixa {
             min-width: 0;
-            height: 100%;
+            width: 100%;
             min-height: 0;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
             overflow: visible;
-            padding: var(--hero-pad-y) var(--hero-pad-x) !important;
+            padding: 10px 12px !important;
         }
         .ls-filtros--caixa-dia {
             margin: 0 0 6px;
@@ -748,15 +791,17 @@
         .hero-caixa .sec-kicker { font-size: .58rem; }
         .hero-caixa h2 { font-size: .78rem; }
         .hero-caixa .lista-compacta li {
-            grid-template-columns: 30px 1fr auto;
+            grid-template-columns: 28px minmax(0, 1fr) auto;
             gap: 8px;
-            padding: 6px 8px;
+            padding: 5px 8px;
+            align-items: center;
         }
         .hero-caixa .lista .ico {
-            width: 30px; height: 30px; border-radius: 8px; font-size: .82rem;
+            width: 28px; height: 28px; border-radius: 8px; font-size: .78rem;
         }
+        .hero-caixa .caixa-dia-texto { min-width: 0; }
         .hero-caixa .lista strong {
-            font-size: .84rem;
+            font-size: .8rem;
             display: -webkit-box;
             -webkit-line-clamp: 1;
             -webkit-box-orient: vertical;
@@ -767,13 +812,29 @@
             -webkit-line-clamp: 1;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            font-size: .74rem;
+            font-size: .7rem;
+        }
+        .hero-caixa .caixa-dia-acoes {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex: none;
         }
         .hero-caixa .lista .botao {
-            padding: 5px 10px;
-            font-size: .78rem;
-            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: .72rem;
+            border-radius: 7px;
+            white-space: nowrap;
         }
+        .hero-caixa .caixa-dia-feito {
+            border: 1px solid color-mix(in srgb, var(--ok, #1a7a4c) 28%, var(--linha));
+            background: color-mix(in srgb, var(--ok, #1a7a4c) 8%, var(--mix-branco));
+            color: var(--ok, #1a7a4c);
+        }
+        .hero-caixa .caixa-dia-feito:hover {
+            background: color-mix(in srgb, var(--ok, #1a7a4c) 16%, var(--mix-branco));
+        }
+        .hero-caixa .caixa-dia-feito i { margin-right: 3px; }
         .hero-caixa .vazio { font-size: .84rem; margin: 6px 0; }
         .rodape-op-atualizado .rodape-op-rotulo { max-width: 6.5rem; }
         .rodape-op-atualizado strong {
@@ -1781,6 +1842,24 @@
             .hero-painel-v2--com-lembrete {
                 grid-template-columns: 1fr;
             }
+            .hero-painel-v2--com-lembrete .hero-topo {
+                grid-template-columns: 1fr;
+            }
+            .hero-painel-v2 .hero-papel,
+            .hero-painel-v2 .lead {
+                white-space: normal;
+            }
+            .hero-caixa .lista-compacta li {
+                grid-template-columns: 28px minmax(0, 1fr);
+            }
+            .hero-caixa .caixa-dia-acoes {
+                grid-column: 2;
+                justify-content: flex-start;
+            }
+        }
+        @media (max-width: 520px) {
+            .hero-caixa .caixa-dia-feito span { display: none; }
+            .hero-caixa .caixa-dia-feito i { margin-right: 0; }
         }
         /* Espaço para o rodapé estático não ficar sob a barra suspensa */
         .app:has(.rodape-operacao) > footer.rodape-coop-buriti {
