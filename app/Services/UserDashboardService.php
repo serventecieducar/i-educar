@@ -2385,6 +2385,39 @@ final class UserDashboardService
             return \iEducar\Packages\BuritiLagunaAmbiente\Support\InformesModulo::idDaRequisicao($path);
         }
 
+        if (class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\CatalogoModulos::class)) {
+            $pathNorm = '/'.trim(mb_strtolower($path), '/');
+            foreach (\iEducar\Packages\BuritiLagunaAmbiente\Support\CatalogoModulos::todos() as $mod) {
+                $id = (string) ($mod['id'] ?? '');
+                if ($id === '') {
+                    continue;
+                }
+
+                $candidatas = array_merge(
+                    [(string) ($mod['admin_url'] ?? '')],
+                    is_array($mod['rotas'] ?? null) ? $mod['rotas'] : []
+                );
+
+                foreach ($candidatas as $rota) {
+                    $rotaPath = parse_url((string) $rota, PHP_URL_PATH) ?: (string) $rota;
+                    $rotaNorm = '/'.trim(mb_strtolower((string) $rotaPath), '/');
+                    if ($rotaNorm === '/' || $rotaNorm === '') {
+                        continue;
+                    }
+                    if ($pathNorm === $rotaNorm || str_starts_with($pathNorm, $rotaNorm.'/')) {
+                        return $id;
+                    }
+                }
+            }
+        }
+
+        if (str_contains($path, 'educacenso')) {
+            return 'censo';
+        }
+        if (str_contains($path, 'rh-educacional')) {
+            return 'servidor';
+        }
+
         return null;
     }
 }

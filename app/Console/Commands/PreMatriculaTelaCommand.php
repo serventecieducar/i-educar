@@ -9,11 +9,11 @@ use RecursiveIteratorIterator;
 
 class PreMatriculaTelaCommand extends Command
 {
-    private const PACOTE = 'packages/serventec/pre-matricula-digital';
+    private const PACOTE = 'packages/portabilis/pre-matricula-digital';
 
     protected $signature = 'pmd:tela';
 
-    protected $description = 'Aponta /pre-matricula-digital para o index.html gerado no pacote Serventec';
+    protected $description = 'Aponta /pre-matricula-digital para o index.html gerado no pacote Portabilis';
 
     public function handle(): int
     {
