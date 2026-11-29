@@ -91,8 +91,6 @@
 <div class="miolo-inner painel-v2">
     @php
         $qModulos = count($atalhos);
-        $papelCurto = trim((string) ($dados['usuario']['tipo'] ?? 'Usuário')) ?: 'Usuário';
-        $escopoCurto = trim((string) ($ctx['escopo'] ?? 'Rede municipal')) ?: 'Rede municipal';
         $anoLetivo = (int) ($ctx['ano'] ?? date('Y'));
         $atualizadoEm = $ctx['atualizado']
             ?? (class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\DataHora::class)
@@ -122,8 +120,6 @@
                         <span class="brand-mark__sep" aria-hidden="true"></span>
                         <span class="brand-mark__ano">{{ $anoLetivo }}</span>
                     </p>
-                    <h1 class="hero-papel">{{ $papelCurto }}</h1>
-                    <p class="lead">{{ $escopoCurto }}</p>
                 </div>
                 @if(!empty($dados['papel_temporario']))
                     <p class="hero-papel-extra" role="status">
