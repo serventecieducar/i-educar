@@ -2,6 +2,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="shortcut icon" href="{{ url('favicon.ico') }}">
     <title>@if(isset($title)) {!! html_entity_decode($title) !!} - @endif {{ html_entity_decode(config('legacy.app.entity.name')) }} - i-Educar</title>
 
@@ -39,7 +40,7 @@
     @endif
 </head>
 
-<body>
+<body class="login-scene">
 
 <!-- Google Tag Manager (noscript) -->
 <noscript>
@@ -47,13 +48,15 @@
 </noscript>
 <!-- End Google Tag Manager (noscript) -->
 
+<div class="login-scene-veil" aria-hidden="true"></div>
+
 <div id="main">
 
-    <div>
-        <img alt="Logo" style="width: 150px" src="{{ config('legacy.config.ieducar_image') ?? url('intranet/imagens/brasao-republica.png') }}" >
-    </div>
-
-    <h1>{{ config('legacy.config.ieducar_entity_name') }}</h1>
+    <header class="login-brand">
+        <img class="login-brand-logo" alt="Logo" src="{{ config('legacy.config.ieducar_image') ?? url('intranet/imagens/brasao-republica.png') }}">
+        <h1 class="login-brand-name">{{ config('legacy.config.ieducar_entity_name') }}</h1>
+        <p class="login-brand-tag">Secretaria Municipal de Educação</p>
+    </header>
 
     @if (session('status'))
         <p class="success">{{ session('status') }}</p>
@@ -63,8 +66,20 @@
         <p class="error">{{ $errors->first() }}</p>
     @endif
 
-    <div id="login-form" class="box shadow">
-        @yield('content')
+    @php
+        $loginAsideHtml = trim($__env->yieldContent('aside'));
+        $loginTemAside = $loginAsideHtml !== '';
+    @endphp
+    <div class="login-shell{{ $loginTemAside ? ' login-shell--split' : '' }}">
+        <div id="login-form" class="box shadow">
+            @yield('content')
+        </div>
+
+        @if($loginTemAside)
+            <aside class="login-aside box shadow" aria-label="Atendimento público">
+                {!! $loginAsideHtml !!}
+            </aside>
+        @endif
     </div>
 
 </div>
