@@ -1,13 +1,13 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/api_client.dart';
 import '../../core/profile_modules.dart';
 import '../../core/theme.dart';
+import '../familia/busca_ativa_screen.dart';
+import 'module_workspace_screen.dart';
 import 'ui_kit.dart';
 
-/// Hub de módulos estilo ERP — grade pesquisável com navegação fluida.
+/// Hub de módulos — abre telas de uso e ações (não JSON).
 class ModuleBrowser extends ConsumerStatefulWidget {
   const ModuleBrowser({
     super.key,
@@ -40,6 +40,7 @@ class _ModuleBrowserState extends ConsumerState<ModuleBrowser> {
     }
     if (id.contains('almox') || id.contains('qr')) return const Color(0xFF3D4F6F);
     if (id.contains('biblioteca') || id.contains('conteudo')) return const Color(0xFF0F766E);
+    if (m.method != 'GET') return IEducarTheme.accentGreen;
     return IEducarTheme.brandBlue;
   }
 
@@ -61,7 +62,7 @@ class _ModuleBrowserState extends ConsumerState<ModuleBrowser> {
         children: [
           WorkspaceHeader(
             title: 'Módulos',
-            subtitle: 'Navegue entre sistemas do perfil ${ProfileModules.label(widget.perfil)}.',
+            subtitle: 'Consulta e operações conforme a permissão do seu perfil.',
           ),
           TextField(
             controller: _search,
@@ -83,7 +84,7 @@ class _ModuleBrowserState extends ConsumerState<ModuleBrowser> {
           const SizedBox(height: 16),
           Expanded(
             child: modules.isEmpty
-                ? EmptyState(
+                ? const EmptyState(
                     icon: Icons.grid_view_rounded,
                     title: 'Nenhum módulo encontrado',
                     message: 'Ajuste a busca ou volte ao painel principal.',
@@ -100,7 +101,7 @@ class _ModuleBrowserState extends ConsumerState<ModuleBrowser> {
                       final m = modules[i];
                       return ModuleTile(
                         title: m.title,
-                        subtitle: m.subtitle,
+                        subtitle: m.method == 'GET' ? m.subtitle : 'Ação · ${m.subtitle}',
                         icon: m.icon,
                         accent: _accentFor(m),
                         onTap: () => _open(context, m),
@@ -114,69 +115,36 @@ class _ModuleBrowserState extends ConsumerState<ModuleBrowser> {
   }
 
   Future<void> _open(BuildContext context, ModuleItem m) async {
+    // Telas dedicadas de escrita/fluxo
+    if (m.path.contains('busca-ativa')) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const BuscaAtivaScreen()),
+      );
+      return;
+    }
+
     if (widget.onAction != null && m.action != null) {
       await widget.onAction!(m);
       return;
     }
+
     if (m.method != 'GET') {
-      if (widget.onAction != null) await widget.onAction!(m);
+      if (widget.onAction != null) {
+        await widget.onAction!(m);
+        return;
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Abra pelo painel do ambiente para executar: ${m.title}')),
+      );
       return;
     }
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
+    await Navigator.of(context).push(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => ModuleWorkspaceScreen(item: m),
+        transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
+      ),
     );
-    try {
-      final res = await ref.read(apiClientProvider).get(m.path);
-      if (!context.mounted) return;
-      Navigator.pop(context);
-      await showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.72,
-          minChildSize: 0.4,
-          maxChildSize: 0.94,
-          builder: (_, ctrl) => Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: ListView(
-              controller: ctrl,
-              children: [
-                WorkspaceHeader(
-                  title: m.title,
-                  subtitle: m.path,
-                ),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: IEducarTheme.surfaceMuted,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: IEducarTheme.line),
-                  ),
-                  child: SelectableText(
-                    res.data.toString(),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontFamily: 'monospace',
-                          color: IEducarTheme.ink,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    } on DioException catch (e) {
-      if (context.mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.response?.data?.toString() ?? e.message ?? 'Erro')),
-        );
-      }
-    }
   }
 }

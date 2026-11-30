@@ -6,8 +6,11 @@ import '../../core/api_client.dart';
 import '../../core/session_store.dart';
 import '../../core/theme.dart';
 import '../shared/module_browser.dart';
+import '../shared/module_workspace_screen.dart';
 import '../shared/shell_scaffold.dart';
 import '../shared/ui_kit.dart';
+import '../../core/profile_modules.dart';
+import 'pedido_detail_screen.dart';
 
 class EquipeShell extends ConsumerStatefulWidget {
   const EquipeShell({super.key});
@@ -111,6 +114,15 @@ class _EquipeShellState extends ConsumerState<EquipeShell> {
             await _confirmarQr();
           } else if (item.action == 'painel') {
             setState(() => _index = 0);
+          } else if (item.id == 'almox_pedidos') {
+            await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ModuleWorkspaceScreen(
+                  item: ProfileModules.equipe.firstWhere((m) => m.id == 'almox_pedidos'),
+                ),
+              ),
+            );
+            await _load();
           }
         },
       ),
@@ -213,6 +225,8 @@ class _PainelEquipe extends StatelessWidget {
               )
             else
               ...pedidos.map((p) {
+                final idRaw = p['id'] ?? p['pedido_id'];
+                final id = idRaw is int ? idRaw : int.tryParse('$idRaw');
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: EntityTile(
@@ -220,10 +234,17 @@ class _PainelEquipe extends StatelessWidget {
                       icon: Icons.local_shipping_outlined,
                       color: Color(0xFF3D4F6F),
                     ),
-                    title: 'Pedido #${p['id'] ?? p['pedido_id'] ?? '—'}',
-                    subtitle: p['status']?.toString() ?? p.toString(),
+                    title: 'Pedido #${id ?? '—'}',
+                    subtitle: p['status']?.toString() ?? 'Toque para operar (assinar / QR)',
                     badge: p['status']?.toString(),
-                    trailing: const SizedBox.shrink(),
+                    onTap: id == null
+                        ? null
+                        : () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => PedidoDetailScreen(pedidoId: id)),
+                            );
+                            onRefresh();
+                          },
                   ),
                 );
               }),

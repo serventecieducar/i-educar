@@ -1,5 +1,7 @@
 # i-Educar Mobile (APK unificado)
 
+**SGE - ECO** · versão **2.5.0** (build 250) · ecossistema **3.0**
+
 Aplicativo Flutter único para **família**, **professor** e **equipe**, consumindo a Apps-API do i-Educar (`/api/apps/v1` + Sanctum).
 
 ## O que faz

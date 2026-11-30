@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/brand.dart';
-import '../../core/profile_modules.dart';
 import '../../core/session_store.dart';
 import '../../core/theme.dart';
 
@@ -64,7 +63,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         });
       } catch (_) {}
       if (mounted) {
-        context.go(ProfileModules.homeRoute(perfil));
+        // Hub de ambientes: usuário escolhe família/professor/equipe/admin.
+        context.go('/ambientes');
       }
     } on DioException catch (e) {
       final body = e.response?.data;
@@ -251,6 +251,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  '${AppBrand.name} ${AppBrand.version} · Ecossistema ${AppBrand.ecossistema}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: IEducarTheme.textMuted.withValues(alpha: 0.9),
                   ),
                 ),
               ],

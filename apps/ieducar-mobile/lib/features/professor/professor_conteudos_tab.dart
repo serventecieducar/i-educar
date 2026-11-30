@@ -76,6 +76,72 @@ class _ProfessorConteudosTabState extends ConsumerState<ProfessorConteudosTab> {
     }
   }
 
+  Future<void> _editar(Map<String, dynamic> c) async {
+    final id = c['id'] is int ? c['id'] as int : int.tryParse('${c['id']}');
+    if (id == null) return;
+    final ctrl = TextEditingController(text: c['titulo']?.toString() ?? '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Editar conteúdo'),
+        content: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(labelText: 'Título'),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salvar')),
+        ],
+      ),
+    );
+    if (ok != true || ctrl.text.trim().isEmpty) {
+      ctrl.dispose();
+      return;
+    }
+    try {
+      await ref.read(apiClientProvider).post('/professor/conteudos/$id', data: {
+        'titulo': ctrl.text.trim(),
+      });
+      await _load();
+    } on DioException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.response?.data?.toString() ?? e.message ?? 'Erro')),
+        );
+      }
+    } finally {
+      ctrl.dispose();
+    }
+  }
+
+  Future<void> _excluir(Map<String, dynamic> c) async {
+    final id = c['id'] is int ? c['id'] as int : int.tryParse('${c['id']}');
+    if (id == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Excluir conteúdo?'),
+        content: Text(c['titulo']?.toString() ?? 'Este item'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Excluir')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(apiClientProvider).post('/professor/conteudos/$id/excluir');
+      await _load();
+    } on DioException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.response?.data?.toString() ?? e.message ?? 'Erro')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) return const LoadingPane(label: 'Carregando conteúdos…');
@@ -144,7 +210,12 @@ class _ProfessorConteudosTabState extends ConsumerState<ProfessorConteudosTab> {
                     ),
                     title: c['titulo']?.toString() ?? 'Conteúdo',
                     subtitle: '${c['tipo'] ?? 'atividade'} · turma ${c['turma_id'] ?? '—'} · ${c['data'] ?? ''}',
-                    trailing: const SizedBox.shrink(),
+                    onTap: () => _editar(c),
+                    trailing: IconButton(
+                      tooltip: 'Excluir',
+                      onPressed: () => _excluir(c),
+                      icon: Icon(Icons.delete_outline, color: IEducarTheme.inkSoft.withValues(alpha: 0.8)),
+                    ),
                   ),
                 );
               }),

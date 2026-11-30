@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -83,12 +82,11 @@ class ShellScaffold extends ConsumerWidget {
           ],
         ),
         actions: [
-          if (session.podeTrocarPerfil)
-            IconButton(
-              tooltip: 'Trocar sistema / perfil',
-              onPressed: () => _trocarPerfil(context, ref),
-              icon: const Icon(Icons.hub_outlined),
-            ),
+          IconButton(
+            tooltip: 'Ambientes',
+            onPressed: () => context.go('/ambientes'),
+            icon: const Icon(Icons.apps_rounded),
+          ),
           ...?actions,
           IconButton(
             tooltip: 'Sair',
@@ -128,86 +126,5 @@ class ShellScaffold extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _trocarPerfil(BuildContext context, WidgetRef ref) async {
-    final session = ref.read(sessionProvider);
-    final escolhido = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const WorkspaceHeader(
-                title: 'Alternar sistema',
-                subtitle: 'Mesma conta, outro módulo operacional — troca fluida de perfil.',
-              ),
-              ...session.perfisElegiveis.map((p) {
-                final atual = p == session.perfil;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: EntityTile(
-                    title: ProfileModules.label(p),
-                    subtitle: atual ? 'Em uso agora' : 'Abrir workspace $p',
-                    badge: atual ? 'atual' : null,
-                    leading: IconWell(
-                      icon: _iconFor(p),
-                      color: atual ? IEducarTheme.accentGreen : IEducarTheme.brandBlue,
-                    ),
-                    onTap: atual ? null : () => Navigator.pop(ctx, p),
-                    trailing: atual
-                        ? const Icon(Icons.check_circle, color: IEducarTheme.accentGreen)
-                        : null,
-                  ),
-                );
-              }),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (escolhido == null || !context.mounted) return;
-
-    try {
-      final res = await ref.read(apiClientProvider).post('/auth/trocar-perfil', data: {
-        'perfil': escolhido,
-        'device_name': session.deviceName,
-      });
-      final data = Map<String, dynamic>.from(res.data as Map);
-      final user = data['user'] as Map?;
-      final elegiveis = ((data['perfis_elegiveis'] as List?) ?? session.perfisElegiveis)
-          .map((e) => e.toString())
-          .toList();
-      await ref.read(sessionProvider.notifier).setSession(
-            token: data['token'] as String,
-            perfil: data['perfil'] as String? ?? escolhido,
-            userName: user?['nome'] as String? ?? session.userName,
-            perfisElegiveis: elegiveis,
-          );
-      if (context.mounted) {
-        context.go(ProfileModules.homeRoute(data['perfil'] as String? ?? escolhido));
-      }
-    } on DioException catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.response?.data?.toString() ?? e.message ?? 'Falha ao trocar perfil')),
-        );
-      }
-    }
-  }
-
-  IconData _iconFor(String p) {
-    switch (p) {
-      case 'admin':
-        return Icons.admin_panel_settings_outlined;
-      case 'professor':
-        return Icons.school_outlined;
-      case 'equipe':
-        return Icons.inventory_2_outlined;
-      default:
-        return Icons.family_restroom_outlined;
-    }
   }
 }

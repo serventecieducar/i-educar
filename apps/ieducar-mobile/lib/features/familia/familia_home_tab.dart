@@ -26,6 +26,33 @@ class _FamiliaHomeTabState extends ConsumerState<FamiliaHomeTab> {
     _load();
   }
 
+  Future<void> _confirmarReuniao(Map<String, dynamic> r) async {
+    final id = r['id'] is int ? r['id'] as int : int.tryParse('${r['id']}');
+    if (id == null || id < 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reunião demo — sem RSVP persistente')),
+      );
+      return;
+    }
+    try {
+      final res = await ref.read(apiClientProvider).post(
+        '/familia/reunioes/$id/confirmar',
+        data: {'status': 'confirmado'},
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res.data is Map && res.data['message'] != null
+            ? '${res.data['message']}'
+            : 'Presença confirmada')),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.response?.data?.toString() ?? e.message ?? 'Erro')),
+      );
+    }
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -133,7 +160,10 @@ class _FamiliaHomeTabState extends ConsumerState<FamiliaHomeTab> {
                     ),
                     title: r['titulo']?.toString() ?? 'Reunião',
                     subtitle: '${r['data'] ?? ''} · ${r['local'] ?? ''}',
-                    trailing: const SizedBox.shrink(),
+                    trailing: TextButton(
+                      onPressed: () => _confirmarReuniao(r),
+                      child: const Text('Confirmar'),
+                    ),
                   ),
                 );
               }),

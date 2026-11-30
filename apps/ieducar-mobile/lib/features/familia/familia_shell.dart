@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/session_store.dart';
 import '../shared/module_browser.dart';
 import '../shared/shell_scaffold.dart';
+import 'busca_ativa_screen.dart';
 import 'familia_home_tab.dart';
 
 class FamiliaShell extends ConsumerStatefulWidget {
@@ -24,7 +25,15 @@ class _FamiliaShellState extends ConsumerState<FamiliaShell> {
       ModuleBrowser(
         perfil: perfil ?? 'familia',
         onAction: (item) async {
-          if (item.action == 'filhos') setState(() => _index = 0);
+          if (item.action == 'filhos') {
+            setState(() => _index = 0);
+            return;
+          }
+          if (item.id == 'busca_ativa' || item.path.contains('busca-ativa')) {
+            await Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const BuscaAtivaScreen()),
+            );
+          }
         },
       ),
     ];
