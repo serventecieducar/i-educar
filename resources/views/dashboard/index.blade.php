@@ -528,13 +528,17 @@
 @php
     $ecoKicker = class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\EcossistemaVersao::class)
         ? \iEducar\Packages\BuritiLagunaAmbiente\Support\EcossistemaVersao::rotuloEcossistemaCurto()
-        : ('Ecossistema '.(string) config('ecossistema.versao', '3.0'));
+        : ('ECO '.(string) config('ecossistema.versao', '3.0'));
 @endphp
-<aside class="rodape-operacao" aria-label="{{ $ecoKicker }} — acesso e indicadores">
+<aside class="rodape-operacao" aria-label="{{ $ecoKicker }} — acesso e indicadores" data-eco-kicker="{{ $ecoKicker }}">
     <div class="rodape-operacao-inner">
-        <span class="rodape-operacao-kicker" title="Versão do ecossistema SGE">
-            <i class="fa fa-cube" aria-hidden="true"></i> {{ $ecoKicker }}
-        </span>
+        @if(view()->exists('laguna-ambiente::partials.rodape-operacao-kicker'))
+            @include('laguna-ambiente::partials.rodape-operacao-kicker')
+        @else
+            <span class="rodape-operacao-kicker" title="Versão do ecossistema SGE — {{ $ecoKicker }}">
+                <i class="fa fa-cube" aria-hidden="true"></i> {{ $ecoKicker }}
+            </span>
+        @endif
         <ul class="rodape-operacao-lista">
             @php
                 $verModulosCi = auth()->check()
