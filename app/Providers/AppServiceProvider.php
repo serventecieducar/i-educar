@@ -78,6 +78,16 @@ class AppServiceProvider extends ServiceProvider
 
         $this->loadLegacyBootstrap();
 
+        try {
+            \Carbon\Carbon::setLocale('pt_BR');
+        } catch (\Throwable) {
+            try {
+                \Carbon\Carbon::setLocale('pt');
+            } catch (\Throwable) {
+                //
+            }
+        }
+
         Collection::macro('getKeyValueArray', function ($valueField) {
             $keyValueArray = [];
             foreach ($this->items as $item) {
@@ -94,6 +104,34 @@ class AppServiceProvider extends ServiceProvider
         QueryBuilder::macro('whereUnaccent', function ($column, $value) {
             $this->whereRaw('unaccent(' . $column . ') ilike unaccent(\'%\' || ? || \'%\')', [$value]);
         });
+
+        $this->registerPublicModules();
+    }
+
+    private function registerPublicModules(): void
+    {
+        if (class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\BuritiUi::class)) {
+            \iEducar\Packages\BuritiLagunaAmbiente\Support\BuritiUi::registrar();
+        }
+
+        if (! class_exists(\App\Support\PublicModuleRegistry::class)) {
+            return;
+        }
+
+        \App\Support\PublicModuleRegistry::register('idiario', [
+            // url resolvida abaixo — preferir SSO quando autenticado
+            'titulo' => 'i-Diário',
+            'descricao' => 'Diário de classe, frequência e lançamentos pedagógicos.',
+            'url' => static fn () => \App\Support\IdiarioPortal::urlEntrada() ?? \App\Support\IdiarioPortal::url(),
+            'icone' => 'fa-book',
+            'css_class' => 'public-module idiario',
+            'aparecer_na_home' => (bool) config('services.idiario.aparecer_na_home', true),
+            'ordem' => 15,
+            'ativo' => true,
+            'cor' => '#0e7490',
+            'periodo' => 'Permanente',
+            'regra' => 'Professores e equipe da rede',
+        ]);
     }
 
     /**

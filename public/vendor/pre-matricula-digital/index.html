@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><title>Pré-Matrícula Digital</title><script>(function () {
+        try {
+          var m = localStorage.getItem('buriti.tema.modo');
+          if (m !== 'claro' && m !== 'escuro') m = 'claro';
+          document.documentElement.setAttribute('data-buriti-modo', m);
+        } catch (e) {
+          document.documentElement.setAttribute('data-buriti-modo', 'claro');
+        }
+      })();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" crossorigin="anonymous"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@6.2.95/css/materialdesignicons.min.css"><link rel="stylesheet" href="/vendor/buriti-tema/tokens.css?v=9"><link rel="stylesheet" href="/vendor/buriti-tema/skins-palettes.css?v=9"><link rel="stylesheet" href="/vendor/buriti-tema/skin-core.css?v=9"><style>:root{--pmd-module:#2f6f6a;--pmd-module-accent:#4aa89f}body.tema-buriti-skin{--pmd-primary:var(--pmd-module);--pmd-primary-light:color-mix(in srgb, var(--pmd-module-accent) 14%, var(--superficie, #fff));--pmd-accent:var(--pmd-module-accent)}</style><script src="/config/prematricula.js"></script><script>(function () {
+        try {
+          var skin = (window.config && window.config.skin) || localStorage.getItem('buriti.tema.skin') || 'buriti';
+          var map = {
+            buriti: 'tema-buriti-skin tema-buriti tema-buriti-laguna',
+            ebano: 'tema-buriti-skin tema-ebano',
+            horizonte: 'tema-buriti-skin tema-horizonte',
+            orbita: 'tema-buriti-skin tema-orbita',
+            litoral: 'tema-buriti-skin tema-litoral',
+            nenhum: ''
+          };
+          window.__pmdSkinBody = map[skin] || map.buriti;
+          try { localStorage.setItem('buriti.tema.skin', skin); } catch (e2) {}
+        } catch (e) {
+          window.__pmdSkinBody = 'tema-buriti-skin tema-buriti tema-buriti-laguna';
+        }
+      })();</script><script type="module" crossorigin src="/vendor/pre-matricula-digital/assets/index.nw4sbtvaqe.js"></script><link rel="modulepreload" crossorigin href="/vendor/pre-matricula-digital/assets/vendor.nw4sbtvaqe.js"><link rel="modulepreload" crossorigin href="/vendor/pre-matricula-digital/assets/common.nw4sbtvaqe.js"><link rel="stylesheet" href="/vendor/pre-matricula-digital/assets/vendor.nw4sbtvaqe.css"><link rel="stylesheet" href="/vendor/pre-matricula-digital/assets/common.nw4sbtvaqe.css"><link rel="stylesheet" href="/vendor/pre-matricula-digital/assets/index.nw4sbtvaqe.css"><link rel="stylesheet" href="/vendor/pre-matricula-digital/assets/multiselect.nw4sbtvaqe.css"></head><body><noscript><strong>Desculpe, mas o sistema de inscrições online não funciona sem o JavaScript habilitado. Por favor, habilite o JavaScript em seu navegador para continuar.</strong></noscript><div id="app"></div><script>(function () {
+        if (window.__pmdSkinBody) {
+          document.body.className = (document.body.className + ' ' + window.__pmdSkinBody).trim();
+        }
+      })();</script></body></html>

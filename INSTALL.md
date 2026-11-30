@@ -197,6 +197,28 @@ php artisan db:seed --class=DemoSeeder
 
 > **Atenção — `DemoSeeder`:** gera escolas e alunos **fictícios** (factories/Faker). Serve para laboratório. **Não rode em produção** nem depois de configurar um município real com `php artisan ieducar:setup {perfil}` — o comando aborta automaticamente se `APP_ENV=production`.
 
+### Laboratório Laguna (PE-77)
+
+Documentação consolidada: `packages/buriti/docs/laguna/SOLUCAO-COMPLETA.md` · install: `…/INSTALACAO.md`.
+ — carga rica multi-etapa
+
+Para simular processos em várias etapas, com atores e regras distintas (Busca Ativa, Chamados, Atendimento), após `composer new-install` e `php artisan db:seed`:
+
+```bash
+# Setup completo: migrate + rede (10+ escolas) + usuários multi-ator + demos
+php artisan laguna:setup --por-turma=12
+
+# Ou o script equivalente:
+bash packages/buriti/i-educar-laguna-ambiente-package/bin/povoar-demo.sh
+
+# Recarregar só os cenários de processo (idempotente com --force):
+php artisan busca-ativa:demo --force --faltas=28
+php artisan solicitacao:demo --force
+php artisan atendimento:demo --force
+```
+
+Logins PoC (senha = CPF): `42091020001` admin SME · `42091020003` diretor · `42091020014` busca ativa · `42091020015` assistência · `42091020010` chamados SME · `42091020009` atendimento.
+
 ## Produção, setup municipal e INEP / Educacenso
 
 ### Setup estruturado (BNCC, calendário, perfil municipal)

@@ -21,6 +21,7 @@ return [
     'catalog' => [
         [
             'connection' => 'sao_jose',
+            'slug' => 'sao-jose-sc',
             'city' => 'São José',
             'uf' => 'SC',
             'ibge' => '0000000',
@@ -116,6 +117,29 @@ public function boot()
 ```
 
 Tirar a conexão da lista não apaga tabela de um banco que já rodou a migration. Nesse caso, remova menu, tabela e a linha em `migrations` só naquele database.
+
+---
+
+## Setup do município
+
+`ieducar:setup {slug}`, `ieducar:acessos {slug}` e `ieducar:setup-municipio-base` só gravam depois de confirmar a base.
+
+Com `APP_MULTI_TENANT=true`:
+
+1. A conexão (`DB_CONNECTION` ou `--database`) precisa existir e estar no catálogo.
+2. O slug do comando precisa ser o `slug` do catálogo. Sem `slug` explícito, o valor é cidade + UF (`São José` / `SC` → `sao-jose-sc`).
+3. A tabela `pmieducar.instituicao` precisa existir. Sem isso, rode o migrate nesta conexão antes do setup.
+4. Se a instituição já gravada for outro município, o comando para. Cadastro ainda genérico (cidade de demonstração vazia) não bloqueia o primeiro setup.
+5. O banco aberto pelo PostgreSQL precisa ser o `database` da conexão. Os seeds recebem `--database` com essa conexão, e a conexão padrão do processo passa a ser ela.
+
+`default-br` é o seed nacional: exige a conexão no catálogo e não exige que o slug da cidade coincida. `ieducar:setup-municipio-base` usa a cidade e a UF de `IEDUCAR_MUNICIPIO_BASE_CIDADE` e `IEDUCAR_MUNICIPIO_BASE_UF`. Essas duas variáveis precisam formar o mesmo slug do catálogo. Com o valor genérico, o comando recusa.
+
+```bash
+DB_CONNECTION=sao_jose php artisan ieducar:setup sao-jose-sc --database=sao_jose
+DB_CONNECTION=sao_jose php artisan ieducar:acessos sao-jose-sc --database=sao_jose
+```
+
+Sem multi-tenant, o comando segue na conexão atual, como numa instalação de um município só.
 
 ---
 

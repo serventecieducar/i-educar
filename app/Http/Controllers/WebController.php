@@ -71,6 +71,10 @@ class WebController extends Controller
 
     public function home()
     {
+        if (auth()->check()) {
+            return redirect('/painel');
+        }
+
         return redirect(config('app.home'));
     }
 }

@@ -8,6 +8,12 @@ class PackageTenant
 {
     public static function allows(string $package, ?string $connection = null): bool
     {
+        // Override municipal (Configurações → Módulos): admin pode desligar o pacote.
+        if (class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\ModuloConfiguracao::class)
+            && ! \iEducar\Packages\BuritiLagunaAmbiente\Support\ModuloConfiguracao::ativoPorComposer($package)) {
+            return false;
+        }
+
         $allowed = config('tenants.packages.' . $package);
 
         if (!is_array($allowed)) {

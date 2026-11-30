@@ -2,9 +2,16 @@
 
 @section('content')
     <header class="login-form-head">
-        <span class="login-form-kicker">Credenciais</span>
-        <h2>Acesse sua conta</h2>
-        <p class="login-form-lead">Matrícula e senha dos servidores da rede municipal.</p>
+        <span class="login-form-kicker">{{ session('login.destino') === 'idiario' ? 'i-Diário' : 'Credenciais' }}</span>
+        <h2>{{ session('login.destino') === 'idiario' ? 'Entre para abrir o diário' : 'Acesse sua conta' }}</h2>
+        <p class="login-form-lead">
+            @if(session('login.destino') === 'idiario')
+                Depois da matrícula e da senha, o acesso segue direto para o i-Diário, sem passar pelo painel.
+                <a href="{{ route('idiario.pretender', ['cancelar' => 1]) }}">Entrar no painel</a>
+            @else
+                Matrícula e senha dos servidores da rede municipal.
+            @endif
+        </p>
     </header>
 
     @if(config('legacy.config.url_cadastro_usuario'))
@@ -26,7 +33,7 @@
             <p class="login-form-hint"><i class="fa fa-lock" aria-hidden="true"></i> Acesso interno da SME — use a matrícula institucional.</p>
 
             <div class="login-actions">
-                <button id="form-login-submit" type="submit" class="submit">Entrar</button>
+                <button id="form-login-submit" type="submit" class="submit">{{ session('login.destino') === 'idiario' ? 'Entrar no diário' : 'Entrar' }}</button>
                 @if(View::exists('seguranca::partials.login-passkey'))
                     @include('seguranca::partials.login-passkey')
                 @endif

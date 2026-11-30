@@ -46,4 +46,17 @@ return [
         'label' => env('PASSPORT_LABEL', 'Single sign-on (SSO)'),
     ],
 
+    /*
+    | URL pública do i-Diário (botão na home/login e atalho do painel).
+    | Se vazio, tenta legacy.config.url_novo_educacao.
+    */
+    'idiario' => [
+        'url' => env('IDIARIO_URL', env('URL_NOVO_EDUCACAO')),
+        'aparecer_na_home' => env('IDIARIO_APARECER_NA_HOME', true),
+        /** Segredo HMAC compartilhado com o i-Diário (arquivo .laguna-shared-token ou env). */
+        'sso_secret' => env('IDIARIO_SSO_SECRET'),
+        /** URL da API do i-Educar vista de dentro dos containers do i-Diário. */
+        'api_url_para_docker' => env('IEDUCAR_API_URL', 'http://host.docker.internal:8000'),
+    ],
+
 ];

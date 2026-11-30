@@ -19,7 +19,7 @@ class AnnouncementUserController extends Controller
         $announcement = Announcement::query()->latest()->first();
 
         if (!$announcement) {
-            return redirect('/');
+            return redirect('/painel');
         }
 
         $announcement->users()->sync([
@@ -78,13 +78,13 @@ class AnnouncementUserController extends Controller
         $announcement = Announcement::query()->latest()->first();
 
         if (!$announcement) {
-            return redirect('/');
+            return redirect('/painel');
         }
 
         $announcement->users()->sync([
             $request->user()->getKey() => ['confirmed_at' => now()],
         ]);
 
-        return redirect('/');
+        return redirect('/painel');
     }
 }

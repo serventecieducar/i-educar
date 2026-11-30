@@ -1,121 +1,91 @@
 @php
     $modulosPublicos = \App\Support\PublicModuleRegistry::forExternalHome();
-
-    $validador = null;
-    $modulos = [];
-    foreach ($modulosPublicos as $modulo) {
-        $ehValidador = ($modulo['key'] ?? '') === 'advanced-reports-validar'
-            || str_contains((string) ($modulo['css_class'] ?? ''), 'document-validate')
-            || ! empty($modulo['destaque_home']);
-        if ($ehValidador && $validador === null) {
-            $validador = $modulo;
-            continue;
-        }
-        $modulos[] = $modulo;
-    }
-    $qTiles = count($modulos);
 @endphp
 @if($modulosPublicos !== [])
-    <div class="public-modules" data-pm-tiles="{{ $qTiles }}">
+    <div class="public-modules">
         <header class="public-modules-head">
             <span class="public-modules-kicker">Serviços abertos</span>
             <h2 class="public-modules-title">Atendimento público</h2>
             <p class="public-modules-lead">Canais da SME para família e cidadão — sem login interno.</p>
         </header>
 
-        @if($validador)
-            <a class="{{ $validador['css_class'] }} public-module-card public-module-featured"
-               href="{{ $validador['url'] }}"
-               style="--pm-cor: {{ $validador['cor'] ?? '#0e7f6c' }}"
-               title="{{ $validador['descricao'] ?? $validador['titulo'] }}">
-                <span class="public-module-ico" aria-hidden="true"><i class="fa {{ $validador['icone'] }}"></i></span>
-                <span class="public-module-copy">
-                    <span class="public-module-tag">Autenticidade</span>
-                    <strong>{{ $validador['titulo'] }}</strong>
-                    <small>{{ $validador['descricao'] ?? 'Confira se um documento emitido pela SME é autêntico, pelo QR Code ou pelo código impresso.' }}</small>
-                </span>
-                <span class="public-module-go" aria-hidden="true"><i class="fa fa-angle-right"></i></span>
-            </a>
-        @endif
-
-        @if($modulos !== [])
-            <div class="public-modules-grid" role="list" data-pm-fit>
-                @foreach($modulos as $modulo)
-                    @php
-                        $badge = is_array($modulo['contador'] ?? null) ? $modulo['contador'] : null;
-                        $titulo = (string) ($modulo['titulo'] ?? '');
-                        $desc = trim((string) ($modulo['descricao'] ?? ''));
-                        $temProcesso = $badge !== null && (int) ($badge['valor'] ?? 0) > 0;
-                        $rotuloStatus = $badge['rotulo'] ?? ($temProcesso ? 'em aberto' : 'sem processos');
-                    @endphp
-                    <a class="{{ $modulo['css_class'] }} public-module-card public-module-tile{{ $temProcesso ? ' has-processo' : '' }}"
-                       href="{{ $modulo['url'] }}"
-                       style="--pm-cor: {{ $modulo['cor'] ?? '#475569' }}"
-                       title="{{ $desc !== '' ? $desc : $titulo }}"
-                       role="listitem">
-                        @if($badge !== null)
-                            <span class="public-module-balloon" title="{{ $badge['rotulo'] }} — {{ $badge['valor'] }}">
-                                {{ $badge['valor'] }}
-                            </span>
+        <div class="public-modules-grid" role="list" data-pm-equal>
+            @foreach($modulosPublicos as $modulo)
+                @php
+                    $ehValidador = ($modulo['key'] ?? '') === 'advanced-reports-validar'
+                        || str_contains((string) ($modulo['css_class'] ?? ''), 'document-validate')
+                        || ! empty($modulo['destaque_home']);
+                    $badge = is_array($modulo['contador'] ?? null) ? $modulo['contador'] : null;
+                    $titulo = trim((string) ($modulo['titulo'] ?? ''));
+                    $desc = trim((string) ($modulo['descricao'] ?? ''));
+                    $nome = $ehValidador ? 'Autenticidade' : ($titulo !== '' ? $titulo : 'Serviço');
+                    if ($desc === '' && $ehValidador) {
+                        $desc = 'Confira se um documento emitido pela SME é autêntico, pelo QR Code ou pelo código impresso.';
+                    }
+                    if ($desc === '' && $titulo !== '' && $titulo !== $nome) {
+                        $desc = $titulo;
+                    }
+                @endphp
+                <a class="{{ $modulo['css_class'] }} public-module-card{{ session('login.destino') === 'idiario' && ($modulo['key'] ?? '') === 'idiario' ? ' is-destino' : '' }}"
+                   href="{{ $modulo['url'] }}"
+                   style="--pm-cor: {{ $modulo['cor'] ?? '#475569' }}"
+                   title="{{ $desc !== '' ? $desc : $nome }}"
+                   role="listitem">
+                    @if($badge !== null)
+                        <span class="public-module-balloon" title="{{ $badge['rotulo'] }} — {{ $badge['valor'] }}">
+                            {{ $badge['valor'] }}
+                        </span>
+                    @endif
+                    <span class="public-module-ico" aria-hidden="true"><i class="fa {{ $modulo['icone'] }}"></i></span>
+                    <span class="public-module-copy">
+                        <span class="public-module-tag">{{ $nome }}</span>
+                        @if($desc !== '')
+                            <small>{{ $desc }}</small>
                         @endif
-                        <span class="public-module-ico" aria-hidden="true"><i class="fa {{ $modulo['icone'] }}"></i></span>
-                        <span class="public-module-copy">
-                            <strong>{{ $titulo }}</strong>
-                            @if($desc !== '')
-                                <small>{{ $desc }}</small>
-                            @endif
-                        </span>
-                        <span class="public-module-status{{ $temProcesso ? ' is-aberto' : '' }}">
-                            @if($badge !== null)
-                                <i class="fa {{ $temProcesso ? 'fa-circle' : 'fa-circle-o' }}" aria-hidden="true"></i>
-                                <span>{{ $rotuloStatus }}</span>
-                            @elseif(!empty($modulo['periodo']))
-                                <i class="fa fa-calendar-o" aria-hidden="true"></i>
-                                <span>{{ $modulo['periodo'] }}</span>
-                            @else
-                                <i class="fa fa-external-link" aria-hidden="true"></i>
-                                <span>Acesso público</span>
-                            @endif
-                        </span>
-                    </a>
-                @endforeach
-            </div>
-        @endif
+                    </span>
+                    <span class="public-module-go" aria-hidden="true"><i class="fa fa-angle-right"></i></span>
+                </a>
+            @endforeach
+        </div>
     </div>
     <script>
     (function () {
-      var grid = document.querySelector('[data-pm-fit]');
+      var grid = document.querySelector('[data-pm-equal]');
       if (!grid) return;
-      var root = grid.closest('.public-modules');
-      var n = grid.children.length;
-      function fit() {
-        var w = grid.clientWidth || (root ? root.clientWidth : 0);
-        if (w < 40 || n < 1) return;
-        var cols;
-        if (w < 360) {
-          cols = 1;
-        } else if (w < 480) {
-          cols = Math.min(2, n);
-        } else {
-          /* Cards ~120–132px → grade densa, quadrados ~½ do tamanho das faixas */
-          var minCard = w < 640 ? 118 : 126;
-          cols = Math.max(2, Math.floor((w + 10) / (minCard + 10)));
-          cols = Math.min(cols, n, 4);
-          if (n > cols) {
-            var resto = n % cols;
-            if (resto === 1 && cols > 2) cols = cols - 1;
-          }
+      var lastW = -1;
+      function cards() {
+        return grid.querySelectorAll('.public-module-card');
+      }
+      function equalize() {
+        var list = cards();
+        var mobile = window.matchMedia('(max-width: 640px)').matches;
+        var w = grid.clientWidth;
+        if (mobile) {
+          lastW = -1;
+          for (var i = 0; i < list.length; i++) list[i].style.minHeight = '';
+          return;
         }
-        if (n === 3 && w >= 400) cols = 3;
-        grid.style.setProperty('--pm-cols', String(cols));
-        grid.dataset.pmCols = String(cols);
+        if (w === lastW && list.length && list[0].style.minHeight) return;
+        lastW = w;
+        for (var j = 0; j < list.length; j++) list[j].style.minHeight = '';
+        var max = 0;
+        for (var k = 0; k < list.length; k++) {
+          max = Math.max(max, list[k].getBoundingClientRect().height);
+        }
+        if (max < 1) return;
+        var px = Math.ceil(max) + 'px';
+        for (var n = 0; n < list.length; n++) list[n].style.minHeight = px;
       }
-      fit();
+      equalize();
       if (window.ResizeObserver) {
-        new ResizeObserver(fit).observe(root || grid);
+        new ResizeObserver(equalize).observe(grid);
       } else {
-        window.addEventListener('resize', fit);
+        window.addEventListener('resize', equalize);
       }
+      window.addEventListener('load', function () {
+        lastW = -1;
+        equalize();
+      });
     })();
     </script>
 @endif

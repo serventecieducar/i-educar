@@ -8,6 +8,7 @@ use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\SocialiteCallbackController;
 use App\Http\Controllers\SocialiteRedirectController;
 use App\Http\Controllers\TransferWebhookCallbackController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WebController;
 use App\Http\Middleware\AnnouncementMiddleware;
 use App\Http\Middleware\ValidToken;
@@ -16,6 +17,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Auth::routes(['register' => false]);
+
+Route::get('/idiario/pretender', [\App\Http\Controllers\IdiarioSsoController::class, 'pretender'])->name('idiario.pretender');
+Route::get('/sair', [\App\Http\Controllers\Auth\LoginController::class, 'sair'])->name('sair');
 
 Route::get('/', [WebController::class, 'home']);
 
@@ -36,6 +40,10 @@ Route::group(['middleware' => ['auth']], function () {
 
 Route::group(['middleware' => ['ieducar.navigation', 'ieducar.footer', 'ieducar.xssbypass', 'ieducar.suspended', 'auth', 'ieducar.checkresetpassword']], function () {
     Route::get('/config', [WebController::class, 'config']);
+    Route::get('/painel', DashboardController::class)->name('painel');
+    Route::get('/painel/perfil', [DashboardController::class, 'perfil'])->name('painel.perfil');
+    Route::get('/idiario/entrar', [\App\Http\Controllers\IdiarioSsoController::class, 'entrar'])->name('idiario.entrar');
+    Route::get('/idiario/abrir', [\App\Http\Controllers\IdiarioSsoController::class, 'abrir'])->name('idiario.abrir');
     Route::get('/user', [WebController::class, 'user']);
     Route::get('/institution', [WebController::class, 'institution']);
     Route::get('/menus', [WebController::class, 'menus']);

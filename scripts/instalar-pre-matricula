@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Instala a pré-matrícula digital sem sudo.
-# Pacote: packages/serventec/pre-matricula-digital
+# Pacote: packages/portabilis/pre-matricula-digital
 # Node e Yarn ficam em $HOME/node.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PKG_REL="packages/serventec/pre-matricula-digital"
+PKG_REL="packages/portabilis/pre-matricula-digital"
 PKG="${ROOT}/${PKG_REL}"
 NODE_VERSION="v22.21.0"
 NODE_HOME="${NODE_HOME:-${HOME}/node}"

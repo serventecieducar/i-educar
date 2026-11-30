@@ -102,7 +102,9 @@ class LegacyUserType extends LegacyModel
      */
     public function getProcesses(): SupportCollection
     {
-        if ($this->level === self::LEVEL_ADMIN) {
+        // Só o tipo Administrador (cod 1) herda todos os menus.
+        // Demais tipos com nivel poli-institucional usam menu_tipo_usuario.
+        if ((int) $this->getKey() === 1 && $this->level === self::LEVEL_ADMIN) {
             return collect(
                 Menu::all()
                     ->pluck('id')

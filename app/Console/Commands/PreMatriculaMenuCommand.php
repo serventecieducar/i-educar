@@ -12,7 +12,7 @@ class PreMatriculaMenuCommand extends Command
 {
     protected $signature = 'pmd:menu';
 
-    protected $description = 'Mostra Pré-matrícula no menu lateral e libera para os tipos de usuário ativos';
+    protected $description = 'Mostra Vagas (pré-matrícula) no menu lateral e libera para os tipos de usuário ativos';
 
     public function handle(): int
     {
@@ -20,12 +20,24 @@ class PreMatriculaMenuCommand extends Command
             ['process' => 56],
             [
                 'parent_id' => null,
-                'title' => 'Pré-matrícula',
-                'description' => 'Pré-matrícula digital',
-                'link' => '/pre-matricula-digital/inscricoes',
+                'title' => 'Vagas',
+                'description' => 'Pré-matrícula digital e oferta de vagas',
+                'link' => '/pre-matricula',
                 'icon' => 'fa-share-square-o',
                 'order' => 5,
                 'type' => 1,
+                'active' => true,
+            ]
+        );
+
+        Menu::query()->updateOrCreate(
+            ['process' => 5655],
+            [
+                'parent_id' => $raiz->getKey(),
+                'title' => 'Hub pré-matrícula',
+                'description' => 'Vagas > Hub Laguna (fila, SPA e portal)',
+                'link' => '/pre-matricula',
+                'type' => 2,
                 'active' => true,
             ]
         );
@@ -35,14 +47,14 @@ class PreMatriculaMenuCommand extends Command
             [
                 'parent_id' => $raiz->getKey(),
                 'title' => 'Inscrições',
-                'description' => 'Pré-matrícula > Inscrições',
+                'description' => 'Vagas > Inscrições',
                 'link' => '/pre-matricula-digital/inscricoes',
                 'type' => 2,
                 'active' => true,
             ]
         );
 
-        $ids = Menu::query()->whereIn('process', [56, 5656])->pluck('id');
+        $ids = Menu::query()->whereIn('process', [56, 5655, 5656])->pluck('id');
         $tipos = DB::table('pmieducar.tipo_usuario')->where('ativo', 1)->pluck('cod_tipo_usuario');
 
         foreach ($ids as $menuId) {
@@ -68,7 +80,7 @@ class PreMatriculaMenuCommand extends Command
         }
 
         $this->callSilent('cache:clear');
-        $this->info('Menu Pré-matrícula liberado para ' . $tipos->count() . ' tipo(s) de usuário.');
+        $this->info('Menu Vagas liberado para ' . $tipos->count() . ' tipo(s) de usuário.');
 
         return self::SUCCESS;
     }

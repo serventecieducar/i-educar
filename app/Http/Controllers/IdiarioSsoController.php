@@ -5,12 +5,32 @@ namespace App\Http\Controllers;
 use App\Services\IdiarioSsoService;
 use App\Support\IdiarioPortal;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class IdiarioSsoController extends Controller
 {
+    public function pretender(Request $request): RedirectResponse
+    {
+        if ($request->boolean('cancelar')) {
+            $request->session()->forget('login.destino');
+
+            return redirect('/login');
+        }
+
+        if (Auth::check()) {
+            return redirect()->route('idiario.entrar');
+        }
+
+        $request->session()->put('login.destino', 'idiario');
+
+        return redirect('/login');
+    }
+
     public function entrar(): RedirectResponse
     {
+        session()->forget('login.destino');
+
         if (! $this->podeAcessarIdiario()) {
             return redirect('/painel')->with('erro', 'Seu perfil não tem permissão para o i-Diário.');
         }

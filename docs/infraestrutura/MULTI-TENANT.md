@@ -97,6 +97,8 @@ Config::set('legacy.app.database.dbname', $banco);
 
 `query:all` percorre as conexões de `config('database.connections')`, exceto os drivers genéricos (`pgsql`, `mysql`, `sqlite`, `sqlsrv`, `mariadb`, `audit`, `bussolastaging`). `TenantsJob` despacha um job por conexão; o job filho precisa fixar a conexão e o `dbname` como acima. O comando Artisan, sem isso, só vê o banco do `.env`.
 
+`ieducar:setup`, `ieducar:acessos` e `ieducar:setup-municipio-base` conferem o slug com o catálogo da conexão antes de gravar. O passo a passo está em [Implementação](MULTI-TENANT-IMPLEMENTACAO.md).
+
 ---
 
 ## Pacote ou opção de uma instituição
@@ -160,5 +162,5 @@ Não condicione o `up()` da migration ao `config('legacy.app.database.dbname')` 
 ## Ver também
 
 - [Documentação](../README.md)
-- [Implementação no localhost](MULTI-TENANT-IMPLEMENTACAO.md) — tenant 1, tenant 2 e transporte só no primeiro
+- [Implementação](MULTI-TENANT-IMPLEMENTACAO.md) — catálogo local, pacote por conexão e setup do município
 - [Comandos em produção](COMANDOS-PRODUCAO.md) — caches, migrações e o efeito da tabela `settings` por instalação

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Instala o módulo Power BI / BIS no i-Educar 2.12 (sem sudo).
+# Pacote: packages/serventec/i-educar-bis-package
+# Org: https://github.com/i-Educar/i-educar-powerbi-package
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PKG_REL="packages/serventec/i-educar-bis-package"
+PKG="${ROOT}/${PKG_REL}"
+
+if [[ ! -f "${PKG}/composer.json" ]]; then
+  echo "Pacote não encontrado em ${PKG_REL}." >&2
+  echo "Clone com:" >&2
+  echo "  git clone https://github.com/i-Educar/i-educar-powerbi-package.git ${PKG_REL}" >&2
+  exit 1
+fi
+
+cd "${ROOT}"
+
+if [[ -f composer.phar ]]; then
+  COMPOSER=(php composer.phar)
+else
+  COMPOSER=(composer)
+fi
+
+if ! grep -q 'serventec/i-educar-bis-package' composer.json \
+  && ! grep -q 'serventec/i-educar-bis-package' packages/plug-and-play.json 2>/dev/null; then
+  echo "Adicione serventec/i-educar-bis-package:@dev em composer.json ou packages/plug-and-play.json." >&2
+  exit 1
+fi
+
+# Garante symlink + autoload local (evita composer update destrutivo no monorepo).
+mkdir -p vendor/serventec
+ln -sfn "../../${PKG_REL}" vendor/serventec/i-educar-bis-package
+
+if [[ ! -d vendor/consoletvs/charts ]]; then
+  echo "==> Instalando dependência consoletvs/charts"
+  "${COMPOSER[@]}" require consoletvs/charts:^6.8 --no-interaction --no-scripts --ignore-platform-reqs
+fi
+
+echo "==> Autoload + descoberta de pacotes"
+"${COMPOSER[@]}" dump-autoload -o --no-scripts
+php artisan package:discover --ansi || true
+
+echo "==> Migrations do menu BI"
+php artisan migrate --force --no-interaction
+
+echo "==> Publicar assets CSS (dashboard + impressão)"
+php artisan vendor:publish --tag=bis-assets --force --no-interaction || true
+
+echo
+echo "BIS instalado."
+echo "  Menu: Escola → BI  (/bis)"
+echo "  Rotas: /bis · /bis/matriculas · /bis/turmas · /bis/relatorios · temas"
+echo "  Tenant: inclua 'serventec/i-educar-bis-package' em config/tenants.local.php → packages"
+echo "  Repo org: https://github.com/i-Educar/i-educar-powerbi-package"

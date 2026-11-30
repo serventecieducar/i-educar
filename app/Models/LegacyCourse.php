@@ -67,10 +67,12 @@ class LegacyCourse extends LegacyModel
         'modalidade_curso',
         'padrao_ano_escolar',
         'multi_seriado',
+        'busca_ativa',
     ];
 
     protected $casts = [
         'padrao_ano_escolar' => 'boolean',
+        'busca_ativa' => 'boolean',
     ];
 
     protected function id(): Attribute

@@ -60,6 +60,9 @@
     <link rel="stylesheet" type="text/css" href='{{ Asset::get('/intranet/scripts/jquery/jquery-ui.min-1.9.2/css/custom/jquery-ui-1.9.2.custom.min.css') }}'>
     <link rel="stylesheet" type="text/css" href='{{ Asset::get('/intranet/scripts/jquery-maxlength/jquery.maxlength.css') }}'>
     <link rel="stylesheet" type="text/css" href="{{ Asset::get("/intranet/scripts/summernote/summernote-lite.css") }}">
+    @if(View::exists('laguna-ambiente::ui.tema-assets'))
+        @include('laguna-ambiente::ui.tema-assets')
+    @endif
 
     @stack('styles')
 
@@ -86,7 +89,7 @@
     <script src='{{ Asset::get('/intranet/scripts/summernote/summernote-lite.js') }}'></script>
     <script src='{{ Asset::get('/intranet/scripts/summernote/summernote-pt-BR.js') }}'></script>
 </head>
-<body>
+<body class="{{ $temaBuritiBodyClass ?? '' }}">
 
 @if(!empty($config['app']['gtm']['id']))
     <!-- Google Tag Manager (noscript) -->
@@ -101,20 +104,15 @@
         <td colspan="2">
             <header class="ieducar-header">
                 <div class="ieducar-header-logo">
-                    <h1><a href="{{ Asset::get('/') }}">i-Educar</a></h1>
+                    <a href="{{ Asset::get('/') }}" class="ieducar-sistema-icone" title="i-Educar" aria-label="Abrir i-Educar">
+                        <img src="/svg/i-educar-fav.svg" width="36" height="36" alt="i-Educar">
+                    </a>
                 </div>
                 <div class="ieducar-header-links">
-                    <div class="dropdown">
-                        <div class="dropbtn">{{ $loggedUser->name }}</div>
-                        <div class="dropdown-content">
-                            <a href="{{ Asset::get('intranet/agenda.php') }}">Agenda</a>
-                            <a href="{{ Asset::get('intranet/meusdados.php') }}">Meus dados</a>
-                            <a href="{{ Asset::get('intranet/logof.php') }}" id="logout">Sair</a>
-                        </div>
-                    </div>
-                    <a href="{{ Asset::get('intranet/meusdados.php') }}" class="avatar" title="Meus dados">
-                        <img class="avatar-35" src="{{ session('logged_user_picture') }}" alt="Perfil">
-                    </a>
+                    <button type="button" class="buriti-modo-toggle-core" data-buriti-modo-toggle
+                            title="Alternar modo claro ou escuro" aria-label="Alternar modo claro ou escuro" aria-pressed="false">
+                        <i class="fa fa-moon-o" data-buriti-modo-icone aria-hidden="true"></i>
+                    </button>
                     <div class="dropdown notifications">
                         <div class="dropbtn notifications">
                             <img alt="Notificação" src="{{ Asset::get('intranet/imagens/icon-nav-notifications.png') }}">
@@ -126,6 +124,20 @@
                                 <a href="/notificacoes" class="btn-all-notifications">Ver todas</a>
                                 <a class="btn-mark-all-read">Marcar todas como lidas (<span class="not-read-count">0</span>)</a>
                             </div>
+                        </div>
+                    </div>
+                    <a href="{{ Asset::get('intranet/logof.php') }}" class="header-sair" id="logout" title="Sair" aria-label="Sair">
+                        <i class="fa fa-sign-out" aria-hidden="true"></i>
+                    </a>
+                    <div class="dropdown user-account">
+                        <div class="dropbtn user-dropbtn" title="Conta">
+                            <img class="avatar-35" src="{{ session('logged_user_picture') ?: Asset::get('intranet/imagens/user-perfil.png') }}" alt="Perfil">
+                            <span class="user-drop-name">{{ $loggedUser->name }}</span>
+                        </div>
+                        <div class="dropdown-content">
+                            <a href="{{ Asset::get('intranet/agenda.php') }}">Agenda</a>
+                            <a href="{{ Asset::get('intranet/meusdados.php') }}">Meus dados</a>
+                            <a href="{{ Asset::get('intranet/logof.php') }}">Sair</a>
                         </div>
                     </div>
                 </div>

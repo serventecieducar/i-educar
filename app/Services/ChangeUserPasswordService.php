@@ -31,6 +31,23 @@ class ChangeUserPasswordService
         $legacyEmployee->data_troca_senha = $this->carbon->nowWithSameTz();
         $legacyEmployee->save();
 
+        try {
+            session()->forget('seguranca.senha_fora_politica');
+        } catch (\Throwable) {
+            //
+        }
+
+        if (class_exists(\iEducar\Packages\BuritiSeguranca\Services\PoliticaSenhaService::class)
+            && (! class_exists(\iEducar\Packages\BuritiLagunaAmbiente\Support\ModuloConfiguracao::class)
+                || \iEducar\Packages\BuritiLagunaAmbiente\Support\ModuloConfiguracao::ativo('seguranca'))) {
+            try {
+                app(\iEducar\Packages\BuritiSeguranca\Services\PoliticaSenhaService::class)
+                    ->registrarNoHistorico((int) $legacyEmployee->getKey(), (string) $legacyEmployee->password);
+            } catch (\Throwable) {
+                //
+            }
+        }
+
         $user = LegacyUser::find($legacyEmployee->getKey());
         if ($user) {
             UserUpdated::dispatch($user);

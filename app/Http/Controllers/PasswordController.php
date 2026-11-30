@@ -52,7 +52,7 @@ class PasswordController extends Controller
 
     protected function redirectTo()
     {
-        return '/';
+        return '/painel';
     }
 
     /**

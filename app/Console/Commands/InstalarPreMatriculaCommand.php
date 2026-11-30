@@ -9,7 +9,7 @@ class InstalarPreMatriculaCommand extends Command
 {
     protected $signature = 'pmd:instalar';
 
-    protected $description = 'Instala a pré-matrícula em packages/serventec/pre-matricula-digital, sem sudo';
+    protected $description = 'Instala a pré-matrícula em packages/portabilis/pre-matricula-digital, sem sudo';
 
     public function handle(): int
     {

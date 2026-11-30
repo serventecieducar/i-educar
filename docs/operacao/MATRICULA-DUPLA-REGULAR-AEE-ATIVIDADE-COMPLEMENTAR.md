@@ -416,7 +416,7 @@ Usuários da escola B sem vínculo com a escola da **última matrícula** podem 
 | Config. múltiplas matrículas | `legacy.app.matricula.multiplas_matriculas` |
 | Múltiplas enturmações | `ieducar/intranet/educar_instituicao_cad.php` |
 
-**Estudo local (não versionado):** `tmp/ESTUDO-FLUXO-MATRICULA-ENTURMACAO.md`
+**Estudo local (não versionado):** `packages/buriti/docs/laguna/ESTUDO-FLUXO-MATRICULA-ENTURMACAO.md`
 
 ### Resumo executivo
 

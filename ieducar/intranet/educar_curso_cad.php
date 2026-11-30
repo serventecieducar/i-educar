@@ -65,6 +65,8 @@ return new class extends clsCadastro
 
     public $bloquear_novas_matriculas;
 
+    public $busca_ativa;
+
     public function Inicializar()
     {
         $retorno = 'Novo';
@@ -282,6 +284,12 @@ return new class extends clsCadastro
         $this->campoCheck(nome: 'importar_curso_pre_matricula', campo: 'Importar os dados do curso para o recurso de pré-matrícula digital?', valor: $this->importar_curso_pre_matricula);
 
         $this->campoCheck(nome: 'bloquear_novas_matriculas', campo: 'Bloquear matrículas realizadas através do i-Educar?', valor: $this->bloquear_novas_matriculas);
+
+        $this->campoCheck(
+            nome: 'busca_ativa',
+            campo: 'Incluir este curso e suas turmas no módulo Busca Ativa (alertas de falta / reintegração)?',
+            valor: $this->busca_ativa
+        );
     }
 
     public function Novo()
@@ -316,6 +324,7 @@ return new class extends clsCadastro
                 bloquear_novas_matriculas: $this->bloquear_novas_matriculas
             );
             $obj->modalidade_curso = $this->modalidade_curso;
+            $obj->busca_ativa = $this->busca_ativa;
 
             $this->cod_curso = $cadastrou = $obj->cadastra();
             if ($cadastrou) {
@@ -366,6 +375,7 @@ return new class extends clsCadastro
                 bloquear_novas_matriculas: $this->bloquear_novas_matriculas
             );
             $obj->modalidade_curso = $this->modalidade_curso;
+            $obj->busca_ativa = $this->busca_ativa;
 
             $detalheAntigo = $obj->detalhe();
             $alterouPadraoAnoEscolar = $detalheAntigo['padrao_ano_escolar'] != $this->padrao_ano_escolar;
@@ -503,5 +513,6 @@ return new class extends clsCadastro
         $this->multi_seriado = is_null(value: $this->multi_seriado) ? 0 : 1;
         $this->importar_curso_pre_matricula = is_null(value: $this->importar_curso_pre_matricula) ? 0 : 1;
         $this->bloquear_novas_matriculas = is_null(value: $this->bloquear_novas_matriculas) ? 0 : 1;
+        $this->busca_ativa = is_null(value: $this->busca_ativa) ? 0 : 1;
     }
 };

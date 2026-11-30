@@ -8,6 +8,7 @@
 |     'catalog' => [
 |         [
 |             'connection' => 'sao_jose',
+|             'slug' => 'sao-jose-sc',
 |             'city' => 'São José',
 |             'uf' => 'SC',
 |             'ibge' => '0000000',

@@ -205,6 +205,55 @@ span.error_notice {
 
 .topo .dropdown-content a:hover {color: #188ad1}
 
+.ieducar-header-logo .ieducar-sistema-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  text-decoration: none;
+}
+.ieducar-header-logo .ieducar-sistema-icone img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+.ieducar-header-links .header-sair {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 7px 8px 0 0;
+  float: right;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.ieducar-header-links .header-sair:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.ieducar-header-links .user-dropbtn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  background-image: none !important;
+  padding-right: 6px !important;
+}
+.ieducar-header-links .user-dropbtn .avatar-35 {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 999px;
+}
+.ieducar-header-links .user-dropbtn .user-drop-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ieducar-header-links .dropdown.notifications {
   float: right;
   margin: 0;

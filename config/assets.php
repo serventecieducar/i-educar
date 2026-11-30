@@ -14,7 +14,7 @@ return [
     |
     */
 
-    'version' => '0.1.186',
+    'version' => '0.1.191',
 
     /*
     |--------------------------------------------------------------------------
@@ -42,5 +42,5 @@ return [
     | config version numbers on external files
     |
     */
-    'auto' => false,
+    'auto' => env('ASSETS_AUTO', env('APP_ENV') === 'local'),
 ];

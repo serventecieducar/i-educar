@@ -71,7 +71,7 @@
         $loginTemAside = $loginAsideHtml !== '';
     @endphp
     <div class="login-shell{{ $loginTemAside ? ' login-shell--split' : '' }}">
-        <div id="login-form" class="box shadow">
+        <div id="login-form" class="box shadow{{ session('login.destino') === 'idiario' ? ' is-destino-idiario' : '' }}">
             @yield('content')
         </div>
 
