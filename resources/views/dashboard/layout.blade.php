@@ -1886,7 +1886,13 @@
                 scrollbar-width: none;
             }
             .rodape-operacao-inner::-webkit-scrollbar { display: none; }
-            .rodape-operacao-kicker { display: none; }
+            .rodape-operacao-kicker {
+                display: inline-flex;
+                font-size: .55rem;
+                letter-spacing: .06em;
+                padding: 2px 6px;
+            }
+            .rodape-operacao-kicker i { display: none; }
             .rodape-operacao-lista {
                 flex-wrap: nowrap;
                 gap: 4px;
