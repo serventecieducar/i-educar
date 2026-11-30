@@ -1,7 +1,7 @@
 name: ieducar_mobile
 description: SGE - ECO — app unificado (família, professor, equipe) — Sanctum /api/apps/v1
 publish_to: "none"
-version: 2.5.4+254
+version: 2.5.5+255
 
 environment:
   sdk: ">=3.5.0 <4.0.0"

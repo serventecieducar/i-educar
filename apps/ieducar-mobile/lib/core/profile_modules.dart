@@ -60,7 +60,7 @@ class ProfileModules {
       case 'professor':
         return 'Professor';
       case 'equipe':
-        return 'Equipe';
+        return 'Equipe técnica';
       case 'admin':
         return 'Admin SME';
       case 'familia':
