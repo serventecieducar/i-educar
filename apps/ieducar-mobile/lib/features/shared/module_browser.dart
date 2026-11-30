@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/brand.dart';
 import '../../core/profile_modules.dart';
-import '../../core/theme.dart';
-import '../familia/busca_ativa_screen.dart';
-import 'module_workspace_screen.dart';
+import 'module_navigator.dart';
 import 'ui_kit.dart';
 
 /// Hub de módulos — abre telas de uso e ações (não JSON).
@@ -32,16 +31,8 @@ class _ModuleBrowserState extends ConsumerState<ModuleBrowser> {
     super.dispose();
   }
 
-  Color _accentFor(ModuleItem m) {
-    final id = m.id;
-    if (id.contains('bloquear') || id.contains('suspender')) return IEducarTheme.danger;
-    if (id.contains('liberar') || id.contains('reativar') || id.contains('ok')) {
-      return IEducarTheme.accentGreen;
-    }
-    if (id.contains('almox') || id.contains('qr')) return const Color(0xFF3D4F6F);
-    if (id.contains('biblioteca') || id.contains('conteudo')) return const Color(0xFF0F766E);
-    if (m.method != 'GET') return IEducarTheme.accentGreen;
-    return IEducarTheme.brandBlue;
+  ModuleVisual _visualFor(ModuleItem m) {
+    return ModuleVisual.forModule(id: m.id, path: m.path, fallbackIcon: m.icon);
   }
 
   @override
@@ -60,9 +51,9 @@ class _ModuleBrowserState extends ConsumerState<ModuleBrowser> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          WorkspaceHeader(
+          const WorkspaceHeader(
             title: 'Módulos',
-            subtitle: 'Consulta e operações conforme a permissão do seu perfil.',
+            subtitle: 'Toque para abrir consulta, carrinho ou lançamentos.',
           ),
           TextField(
             controller: _search,
@@ -99,51 +90,24 @@ class _ModuleBrowserState extends ConsumerState<ModuleBrowser> {
                     itemCount: modules.length,
                     itemBuilder: (_, i) {
                       final m = modules[i];
+                      final visual = _visualFor(m);
                       return ModuleTile(
                         title: m.title,
                         subtitle: m.method == 'GET' ? m.subtitle : 'Ação · ${m.subtitle}',
-                        icon: m.icon,
-                        accent: _accentFor(m),
-                        onTap: () => _open(context, m),
+                        icon: visual.icon,
+                        accent: visual.color,
+                        container: visual.container,
+                        onTap: () => ModuleNavigator.open(
+                          context,
+                          ref,
+                          m,
+                          onAction: widget.onAction,
+                        ),
                       );
                     },
                   ),
           ),
         ],
-      ),
-    );
-  }
-
-  Future<void> _open(BuildContext context, ModuleItem m) async {
-    // Telas dedicadas de escrita/fluxo
-    if (m.path.contains('busca-ativa')) {
-      await Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const BuscaAtivaScreen()),
-      );
-      return;
-    }
-
-    if (widget.onAction != null && m.action != null) {
-      await widget.onAction!(m);
-      return;
-    }
-
-    if (m.method != 'GET') {
-      if (widget.onAction != null) {
-        await widget.onAction!(m);
-        return;
-      }
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Abra pelo painel do ambiente para executar: ${m.title}')),
-      );
-      return;
-    }
-
-    await Navigator.of(context).push(
-      PageRouteBuilder(
-        pageBuilder: (_, __, ___) => ModuleWorkspaceScreen(item: m),
-        transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
       ),
     );
   }

@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../equipe/biblioteca_ops_screen.dart';
 import '../equipe/pedido_detail_screen.dart';
 import '../familia/busca_ativa_screen.dart';
+import 'module_navigator.dart';
 import 'ui_kit.dart';
 
 /// Abre um módulo GET com UI de uso (listas/cards) e navegação para ações.
@@ -73,6 +74,22 @@ class _ModuleWorkspaceScreenState extends ConsumerState<ModuleWorkspaceScreen> {
         MaterialPageRoute(builder: (_) => BuscaAtivaScreen(processoId: id)),
       );
       await _load();
+      return;
+    }
+    if (path.contains('reunioes') && id != null) {
+      try {
+        await ref.read(apiClientProvider).post('/familia/reunioes/$id/confirmar');
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Presença confirmada')),
+        );
+        await _load();
+      } on DioException catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.response?.data?.toString() ?? e.message ?? 'Erro')),
+        );
+      }
     }
   }
 
@@ -86,6 +103,9 @@ class _ModuleWorkspaceScreenState extends ConsumerState<ModuleWorkspaceScreen> {
                 ? 'Toque em um processo para registrar acompanhamento.'
                 : widget.item.subtitle;
 
+    final almox = widget.item.path.contains('almox/pedidos');
+    final biblio = widget.item.path.contains('biblioteca/emprestimos');
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.item.title),
@@ -97,6 +117,27 @@ class _ModuleWorkspaceScreenState extends ConsumerState<ModuleWorkspaceScreen> {
           ),
         ],
       ),
+      floatingActionButton: almox
+          ? FloatingActionButton.extended(
+              onPressed: () async {
+                await ModuleNavigator.abrirCarrinho(context, ref);
+                await _load();
+              },
+              icon: const Icon(Icons.shopping_cart_checkout_rounded),
+              label: const Text('Novo carrinho'),
+            )
+          : biblio
+              ? FloatingActionButton.extended(
+                  onPressed: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const BibliotecaOpsScreen()),
+                    );
+                    await _load();
+                  },
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Emprestar'),
+                )
+              : null,
       body: _loading
           ? const LoadingPane()
           : _error != null

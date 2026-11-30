@@ -1,7 +1,7 @@
 name: ieducar_mobile
 description: SGE - ECO — app unificado (família, professor, equipe) — Sanctum /api/apps/v1
 publish_to: "none"
-version: 2.5.0+250
+version: 2.5.4+254
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -19,6 +19,7 @@ dependencies:
   shared_preferences: ^2.3.3
   flutter_svg: ^2.0.16
   google_fonts: ^6.2.1
+  mobile_scanner: ^6.0.2
 
 dev_dependencies:
   flutter_test:
@@ -29,9 +30,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: assets/brand/i-educar-icon.png
-  adaptive_icon_background: "#0072FF"
-  adaptive_icon_foreground: assets/brand/i-educar-icon.png
+  image_path: assets/brand/brand-mark.png
+  adaptive_icon_background: "#0C6A5B"
+  adaptive_icon_foreground: assets/brand/brand-mark.png
 
 flutter:
   uses-material-design: true

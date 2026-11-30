@@ -282,11 +282,13 @@ class IconWell extends StatelessWidget {
     super.key,
     required this.icon,
     this.color,
+    this.container,
     this.size = 42,
   });
 
   final IconData icon;
   final Color? color;
+  final Color? container;
   final double size;
 
   @override
@@ -296,7 +298,7 @@ class IconWell extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.12),
+        color: container ?? c.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Icon(icon, color: c, size: size * 0.48),
@@ -312,6 +314,7 @@ class ModuleTile extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.accent,
+    this.container,
   });
 
   final String title;
@@ -319,6 +322,7 @@ class ModuleTile extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final Color? accent;
+  final Color? container;
 
   @override
   Widget build(BuildContext context) {
@@ -337,7 +341,7 @@ class ModuleTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconWell(icon: icon, color: color),
+              IconWell(icon: icon, color: color, container: container),
               const Spacer(),
               Text(
                 title,

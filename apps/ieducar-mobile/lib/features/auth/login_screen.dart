@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
+import '../../core/app_environments.dart';
 import '../../core/brand.dart';
 import '../../core/session_store.dart';
 import '../../core/theme.dart';
@@ -90,6 +90,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
+    final env = environmentByUrl(session.baseUrl);
+    final ambienteLabel = env != null ? '${env.name} · ${env.baseUrl}' : (session.baseUrl ?? '');
 
     return Scaffold(
       body: Stack(
@@ -123,19 +125,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       await ref.read(sessionProvider.notifier).resetAll();
                       if (context.mounted) context.go('/onboarding');
                     },
-                    child: const Text('Trocar URL', style: TextStyle(color: IEducarTheme.linkBlue)),
+                    child: const Text('Trocar ambiente', style: TextStyle(color: IEducarTheme.linkBlue)),
                   ),
                 ),
                 const SizedBox(height: 8),
-                Column(
+                const Column(
                   children: [
-                    SvgPicture.asset(
-                      'assets/brand/i-educar-fav.svg',
-                      width: 72,
-                      height: 72,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
+                    BrandMark(size: 84),
+                    SizedBox(height: 12),
+                    Text(
                       AppBrand.name,
                       style: TextStyle(
                         fontSize: 22,
@@ -143,8 +141,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         color: IEducarTheme.textTitle,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
+                    SizedBox(height: 4),
+                    Text(
                       'Secretaria Municipal de Educação',
                       style: TextStyle(fontSize: 13, color: IEducarTheme.textMuted),
                     ),
@@ -246,7 +244,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                       const SizedBox(height: 10),
                       Text(
-                        session.baseUrl ?? '',
+                        ambienteLabel,
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
                       ),

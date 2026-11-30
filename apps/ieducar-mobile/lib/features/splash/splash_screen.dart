@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/brand.dart';
 import '../../core/theme.dart';
@@ -17,9 +16,9 @@ class SplashScreen extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFFF7F9FC),
+              AppBrand.foam,
               IEducarTheme.canvas,
-              Color(0xFFE8F0FA),
+              AppBrand.mint,
             ],
           ),
         ),
@@ -27,7 +26,7 @@ class SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _BrandMark(),
+              BrandMark(size: 88),
               SizedBox(height: 20),
               Text(
                 AppBrand.name,
@@ -53,32 +52,6 @@ class SplashScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 72,
-      height: 72,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: IEducarTheme.line),
-        boxShadow: [
-          BoxShadow(
-            color: IEducarTheme.brandBlue.withValues(alpha: 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: SvgPicture.asset('assets/brand/i-educar-fav.svg'),
     );
   }
 }

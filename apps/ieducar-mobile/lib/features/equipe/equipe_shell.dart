@@ -3,14 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../../core/profile_modules.dart';
 import '../../core/session_store.dart';
 import '../../core/theme.dart';
 import '../shared/module_browser.dart';
+import '../shared/module_navigator.dart';
 import '../shared/module_workspace_screen.dart';
 import '../shared/shell_scaffold.dart';
 import '../shared/ui_kit.dart';
-import '../../core/profile_modules.dart';
 import 'pedido_detail_screen.dart';
+import 'qr_confirmar_screen.dart';
 
 class EquipeShell extends ConsumerStatefulWidget {
   const EquipeShell({super.key});
@@ -57,41 +59,11 @@ class _EquipeShellState extends ConsumerState<EquipeShell> {
   }
 
   Future<void> _confirmarQr() async {
-    final ctrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Confirmar remessa'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(
-            labelText: 'Token do QR',
-            hintText: 'Cole ou digite o código',
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Confirmar')),
-        ],
-      ),
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const QrConfirmarScreen()),
     );
-    if (ok != true || ctrl.text.trim().isEmpty) return;
-    try {
-      final res = await ref.read(apiClientProvider).post('/equipe/almox/confirmar', data: {
-        'token': ctrl.text.trim(),
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${res.statusCode}: operação registrada')),
-        );
-        _load();
-      }
-    } on DioException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.response?.data?.toString() ?? e.message ?? 'Erro')),
-        );
-      }
+    if (ok == true && mounted) {
+      await _load();
     }
   }
 
@@ -114,7 +86,10 @@ class _EquipeShellState extends ConsumerState<EquipeShell> {
             await _confirmarQr();
           } else if (item.action == 'painel') {
             setState(() => _index = 0);
-          } else if (item.id == 'almox_pedidos') {
+          } else if (item.action == 'abrir_carrinho') {
+            await ModuleNavigator.abrirCarrinho(context, ref);
+            await _load();
+          } else if (item.action == 'almox_pedidos' || item.id == 'almox_pedidos') {
             await Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => ModuleWorkspaceScreen(
@@ -144,6 +119,14 @@ class _EquipeShellState extends ConsumerState<EquipeShell> {
         ),
       ],
       actions: [
+        IconButton(
+          onPressed: () async {
+            await ModuleNavigator.abrirCarrinho(context, ref);
+            await _load();
+          },
+          icon: const Icon(Icons.shopping_cart_checkout_rounded),
+          tooltip: 'Abrir carrinho',
+        ),
         IconButton(
           onPressed: _confirmarQr,
           icon: const Icon(Icons.qr_code_scanner_rounded),
@@ -215,12 +198,12 @@ class _PainelEquipe extends StatelessWidget {
               trailing: const SizedBox.shrink(),
             ),
             const SizedBox(height: 16),
-            const SectionLabel('Pedidos almox'),
+            const SectionLabel('Pedidos / carrinhos'),
             if (pedidos.isEmpty)
               EntityTile(
-                leading: IconWell(icon: Icons.inbox_outlined, color: IEducarTheme.inkSoft),
-                title: 'Fila vazia',
-                subtitle: 'Novos pedidos de remessa aparecerão aqui.',
+                leading: IconWell(icon: Icons.shopping_cart_outlined, color: IEducarTheme.inkSoft),
+                title: 'Nenhum carrinho aberto',
+                subtitle: 'Use o ícone de carrinho no topo para iniciar um pedido.',
                 trailing: const SizedBox.shrink(),
               )
             else

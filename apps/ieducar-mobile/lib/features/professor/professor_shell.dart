@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api_client.dart';
 import '../../core/session_store.dart';
 import '../shared/module_browser.dart';
 import '../shared/shell_scaffold.dart';
+import 'lancamento_fila.dart';
 import 'professor_conteudos_tab.dart';
 import 'professor_turmas_tab.dart';
 
@@ -16,6 +18,15 @@ class ProfessorShell extends ConsumerStatefulWidget {
 
 class _ProfessorShellState extends ConsumerState<ProfessorShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      LancamentoFila.esvaziar(ref.read(apiClientProvider));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

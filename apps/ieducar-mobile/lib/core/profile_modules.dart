@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'brand.dart';
+
 /// Catálogo de menus por perfil — espelha `/api/apps/v1` (sem inventar paths).
 class ModuleItem {
   const ModuleItem({
@@ -20,6 +22,8 @@ class ModuleItem {
   final String method;
   /// Ação local especial: `qr`, `chamada`, `notas`, `governanca`, etc.
   final String? action;
+
+  ModuleVisual get visual => ModuleVisual.forModule(id: id, path: path, fallbackIcon: icon);
 }
 
 class ProfileModules {
@@ -210,9 +214,19 @@ class ProfileModules {
     ModuleItem(
       id: 'almox_pedidos',
       title: 'Almoxarifado — pedidos',
-      subtitle: 'Notas e remessas',
+      subtitle: 'Carrinho, notas e remessas',
       icon: Icons.inventory_2,
       path: '/equipe/almox/pedidos',
+      action: 'almox_pedidos',
+    ),
+    ModuleItem(
+      id: 'almox_carrinho',
+      title: 'Abrir carrinho',
+      subtitle: 'Novo pedido de remessa',
+      icon: Icons.shopping_cart_checkout_rounded,
+      path: '/equipe/almox/pedidos',
+      method: 'POST',
+      action: 'abrir_carrinho',
     ),
     ModuleItem(
       id: 'almox_qr',
@@ -270,6 +284,15 @@ class ProfileModules {
       icon: Icons.history,
       path: '/admin/auditoria',
       action: 'auditoria',
+    ),
+    ModuleItem(
+      id: 'simular_notif',
+      title: 'Simular notificação',
+      subtitle: 'Aviso na caixa do painel web',
+      icon: Icons.notifications_active_rounded,
+      path: '/admin/notificacoes/simular',
+      method: 'POST',
+      action: 'simular_notif',
     ),
     ModuleItem(
       id: 'bloquear',

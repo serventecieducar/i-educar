@@ -86,8 +86,42 @@ class _AdminShellState extends ConsumerState<AdminShell> {
           titulo: 'Reativar usuário',
           pathBuilder: (id) => '/admin/usuarios/$id/reativar',
         );
+      case 'simular_notif':
+        await _simularNotificacao();
       default:
         break;
+    }
+  }
+
+  Future<void> _simularNotificacao() async {
+    try {
+      final res = await ref.read(apiClientProvider).post('/admin/notificacoes/simular');
+      if (!mounted) return;
+      final texto = res.data is Map ? (res.data['texto'] ?? res.data['message']) : null;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(texto?.toString() ?? 'Notificação criada no painel web'),
+          action: SnackBarAction(label: 'OK', onPressed: () {}),
+        ),
+      );
+      await showDialog<void>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Notificação simulada'),
+          content: Text(
+            '${texto ?? 'Aviso criado.'}\n\n'
+            'Abra o painel web em /notificacoes (ou o chip do rodapé) para ver a caixa do admin.',
+          ),
+          actions: [
+            FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Entendi')),
+          ],
+        ),
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.response?.data?.toString() ?? e.message ?? 'Falha ao simular')),
+      );
     }
   }
 

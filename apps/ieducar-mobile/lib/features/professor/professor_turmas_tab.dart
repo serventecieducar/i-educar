@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../shared/ui_kit.dart';
-import 'turma_operacoes_screen.dart';
+import 'diario_turma_screen.dart';
 
 class ProfessorTurmasTab extends ConsumerStatefulWidget {
   const ProfessorTurmasTab({super.key});
@@ -90,7 +90,7 @@ class _ProfessorTurmasTabState extends ConsumerState<ProfessorTurmasTab> {
                     onTap: () {
                       Navigator.of(context).push(
                         PageRouteBuilder(
-                          pageBuilder: (_, __, ___) => TurmaOperacoesScreen(
+                          pageBuilder: (_, __, ___) => DiarioTurmaScreen(
                             turmaId: id is int ? id : int.tryParse('$id') ?? 0,
                             nome: nome,
                           ),

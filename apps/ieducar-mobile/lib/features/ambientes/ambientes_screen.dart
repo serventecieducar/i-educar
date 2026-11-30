@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
@@ -82,17 +81,7 @@ class _AmbientesScreenState extends ConsumerState<AmbientesScreen> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: IEducarTheme.line),
-                    ),
-                    child: SvgPicture.asset('assets/brand/i-educar-fav.svg'),
-                  ),
+                  const BrandMark(size: 48),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -193,7 +182,7 @@ class _AmbientesScreenState extends ConsumerState<AmbientesScreen> {
           title: 'Professor',
           subtitle: 'Turmas, chamada, notas e conteúdos',
           icon: Icons.school_rounded,
-          color: IEducarTheme.brandBlue,
+          color: AppBrand.sandInk,
         );
       case 'equipe':
         return (
@@ -207,7 +196,7 @@ class _AmbientesScreenState extends ConsumerState<AmbientesScreen> {
           title: 'Admin SME',
           subtitle: 'Governança, sessões e auditoria',
           icon: Icons.admin_panel_settings_rounded,
-          color: IEducarTheme.danger,
+          color: AppBrand.tealDeep,
         );
       case 'familia':
       default:
@@ -215,7 +204,7 @@ class _AmbientesScreenState extends ConsumerState<AmbientesScreen> {
           title: 'Família',
           subtitle: 'Filhos, frequência, reuniões e serviços',
           icon: Icons.family_restroom_rounded,
-          color: IEducarTheme.accentGreen,
+          color: AppBrand.tealMark,
         );
     }
   }

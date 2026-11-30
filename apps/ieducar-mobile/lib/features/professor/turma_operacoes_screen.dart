@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../shared/ui_kit.dart';
+import 'lancamento_fila.dart';
 
 class TurmaOperacoesScreen extends ConsumerStatefulWidget {
   const TurmaOperacoesScreen({super.key, required this.turmaId, required this.nome});
@@ -61,7 +62,7 @@ class _TurmaOperacoesScreenState extends ConsumerState<TurmaOperacoesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Informe o ID do aluno')));
       return;
     }
-    await _post(
+    await _lancarDiario(
       '/professor/chamada',
       {
         'uuid': const Uuid().v4(),
@@ -71,7 +72,6 @@ class _TurmaOperacoesScreenState extends ConsumerState<TurmaOperacoesScreen> {
           {'aluno_id': aluno, 'presente': _presente},
         ],
       },
-      'Chamada lançada (fila sync)',
     );
   }
 
@@ -85,7 +85,7 @@ class _TurmaOperacoesScreenState extends ConsumerState<TurmaOperacoesScreen> {
       );
       return;
     }
-    await _post(
+    await _lancarDiario(
       '/professor/notas',
       {
         'uuid': const Uuid().v4(),
@@ -96,8 +96,40 @@ class _TurmaOperacoesScreenState extends ConsumerState<TurmaOperacoesScreen> {
           {'aluno_id': aluno, 'nota': nota},
         ],
       },
-      'Nota lançada (fila sync)',
     );
+  }
+
+  Future<void> _lancarDiario(String path, Map<String, dynamic> data) async {
+    setState(() => _busy = true);
+    try {
+      final res = await ref.read(apiClientProvider).post(path, data: data);
+      if (!mounted) return;
+      final corpo = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
+      final msg = corpo['message']?.toString() ??
+          (corpo['efetivado'] == true ? 'Efetivado no diário.' : 'Na fila. Entra no diário quando ele responder.');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } on DioException catch (e) {
+      if (!mounted) return;
+      if (e.response == null) {
+        await LancamentoFila.guardar(
+          uuid: data['uuid'].toString(),
+          path: path,
+          data: data,
+        );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Sem rede. O lançamento fica neste aparelho e entra no diário ao conectar.')),
+        );
+        return;
+      }
+      final corpo = e.response?.data;
+      final msg = corpo is Map && corpo['message'] != null
+          ? corpo['message'].toString()
+          : (e.message ?? 'O diário não efetivou o lançamento');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _conteudo() async {
@@ -120,19 +152,14 @@ class _TurmaOperacoesScreenState extends ConsumerState<TurmaOperacoesScreen> {
   }
 
   Future<void> _sync() async {
-    await _post(
-      '/professor/sync',
-      {
-        'eventos': [
-          {
-            'uuid': const Uuid().v4(),
-            'tipo': 'heartbeat',
-            'payload': {'turma_id': widget.turmaId, 'origem': 'sge-eco'},
-          }
-        ],
-      },
-      'Sync enviado',
-    );
+    setState(() => _busy = true);
+    try {
+      final msg = await LancamentoFila.esvaziar(ref.read(apiClientProvider));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -142,7 +169,7 @@ class _TurmaOperacoesScreenState extends ConsumerState<TurmaOperacoesScreen> {
         title: Text(widget.nome),
         actions: [
           IconButton(
-            tooltip: 'Sync offline',
+            tooltip: 'Enviar fila ao diário',
             onPressed: _busy ? null : _sync,
             icon: const Icon(Icons.cloud_sync_outlined),
           ),
@@ -249,11 +276,11 @@ class _TurmaOperacoesScreenState extends ConsumerState<TurmaOperacoesScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            EntityTile(
+            const EntityTile(
               leading: IconWell(icon: Icons.info_outline, color: IEducarTheme.inkSoft),
               title: 'Permissões',
               subtitle:
-                  'Só turmas da sua lotação. Chamada/notas entram na fila de sync; conteúdo grava se a tabela apps existir.',
+                  'Só turmas da sua lotação. Com rede, chamada e nota entram no i-Diário. Sem rede, ficam neste aparelho até o envio.',
               trailing: const SizedBox.shrink(),
             ),
           ],

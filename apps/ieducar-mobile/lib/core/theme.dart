@@ -2,23 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Design system “Workspace” — ERP escolar refinado (hub de módulos + superfícies claras).
+/// Design system “Workspace” — alinhado ao brand-mark i-Educar (teal + satélites).
 class IEducarTheme {
-  static const Color brandBlue = Color(0xFF0072FF);
-  static const Color brandBlueDeep = Color(0xFF0058C7);
-  static const Color accentGreen = Color(0xFF0A9F3A);
-  static const Color accentGreenHover = Color(0xFF088832);
+  /// Primária = teal do brand-mark (#1bb598 → #0c6a5b).
+  static const Color brandBlue = Color(0xFF1BB598);
+  static const Color brandBlueDeep = Color(0xFF0C6A5B);
+  static const Color accentGreen = Color(0xFF0E7F6C);
+  static const Color accentGreenHover = Color(0xFF0C6A5B);
   static const Color ink = Color(0xFF152033);
   static const Color inkSoft = Color(0xFF5B6575);
-  static const Color canvas = Color(0xFFF2F5F8);
+  static const Color canvas = Color(0xFFF2F7F5);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFEAEEF3);
-  static const Color line = Color(0xFFD7DEE8);
+  static const Color surfaceMuted = Color(0xFFE8F3EF);
+  static const Color line = Color(0xFFD5E3DD);
   static const Color danger = Color(0xFFC62828);
-  static const Color warning = Color(0xFFB86E00);
+  static const Color warning = Color(0xFF8A5A1E);
 
   /// Aliases usados em telas legadas (login, etc.).
-  static const Color linkBlue = brandBlue;
+  static const Color linkBlue = brandBlueDeep;
   static const Color textTitle = ink;
   static const Color textMuted = inkSoft;
 
@@ -65,19 +66,19 @@ class IEducarTheme {
     final scheme = ColorScheme.light(
       primary: brandBlue,
       onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFD9E9FF),
+      primaryContainer: const Color(0xFFD8F1EA),
       onPrimaryContainer: brandBlueDeep,
       secondary: accentGreen,
       onSecondary: Colors.white,
-      secondaryContainer: const Color(0xFFD8F3E2),
-      onSecondaryContainer: const Color(0xFF0A5C24),
+      secondaryContainer: const Color(0xFFF5EAD0),
+      onSecondaryContainer: const Color(0xFF8A5A1E),
       surface: surface,
       onSurface: ink,
       onSurfaceVariant: inkSoft,
       outline: line,
-      outlineVariant: const Color(0xFFE6EBF1),
+      outlineVariant: const Color(0xFFE3EEE9),
       error: danger,
-      tertiary: const Color(0xFF3D4F6F),
+      tertiary: brandBlueDeep,
     );
 
     return ThemeData(

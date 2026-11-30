@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
@@ -39,17 +38,7 @@ class ShellScaffold extends ConsumerWidget {
         titleSpacing: 16,
         title: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: IEducarTheme.surfaceMuted,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: IEducarTheme.line),
-              ),
-              child: SvgPicture.asset('assets/brand/i-educar-fav.svg'),
-            ),
+            const BrandMark(size: 36),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

@@ -239,8 +239,53 @@ class iDiarioService
     }
 
     /**
-     * @doc https://github.com/portabilis/novo-educacao/pull/3626#issue-577687036
+     * @param  array<string, mixed>  $query
+     * @return array<string, mixed>
      */
+    public function consultarDiarioApp(array $query): array
+    {
+        return $this->corpo($this->get('/api/v2/app_diario', $query));
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function gravarDiarioApp(string $acao, array $payload): array
+    {
+        return $this->corpo($this->post('/api/v2/app_diario/'.$acao, $payload));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function corpo($response): array
+    {
+        $body = (array) json_decode($response->getBody()->getContents(), true);
+
+        return $body + ['ok' => (bool) ($body['ok'] ?? false)];
+    }
+
+    public function efetivarLancamentoApp(array $payload): array
+    {
+        try {
+            $response = $this->post('/api/v2/app_lancamentos', $payload);
+            $body = (array) json_decode($response->getBody()->getContents(), true);
+        } catch (Exception $e) {
+            $message = $e->getMessage();
+            if (method_exists($e, 'getResponse') && $e->getResponse()) {
+                $decoded = json_decode((string) $e->getResponse()->getBody(), true);
+                if (is_array($decoded) && ! empty($decoded['message'])) {
+                    $message = (string) $decoded['message'];
+                }
+            }
+
+            return ['ok' => false, 'message' => $message];
+        }
+
+        return $body + ['ok' => (bool) ($body['ok'] ?? false)];
+    }
+
     public function getStudentActivity(int $studentId, \DateTime $exitDate): array
     {
         $data = [
