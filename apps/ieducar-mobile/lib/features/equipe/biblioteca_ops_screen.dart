@@ -21,7 +21,8 @@ class _BibliotecaOpsScreenState extends ConsumerState<BibliotecaOpsScreen> {
   bool _busy = false;
   String? _error;
   List<Map<String, dynamic>> _itens = [];
-  final _obraId = TextEditingController();
+  List<Map<String, dynamic>> _acervo = [];
+  String? _obraId;
   final _leitor = TextEditingController();
   final _dias = TextEditingController(text: '7');
 
@@ -33,7 +34,6 @@ class _BibliotecaOpsScreenState extends ConsumerState<BibliotecaOpsScreen> {
 
   @override
   void dispose() {
-    _obraId.dispose();
     _leitor.dispose();
     _dias.dispose();
     super.dispose();
@@ -45,13 +45,22 @@ class _BibliotecaOpsScreenState extends ConsumerState<BibliotecaOpsScreen> {
       _error = null;
     });
     try {
-      final res = await ref.read(apiClientProvider).get('/equipe/biblioteca/emprestimos');
+      final api = ref.read(apiClientProvider);
+      final res = await api.get('/equipe/biblioteca/emprestimos');
+      final acervo = await api.get('/equipe/biblioteca/acervo');
       final raw = res.data;
       final list = raw is Map && raw['data'] is List
           ? raw['data'] as List
           : (raw is List ? raw : const []);
+      final obras = acervo.data is Map && acervo.data['data'] is List
+          ? acervo.data['data'] as List
+          : const [];
       setState(() {
         _itens = list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+        _acervo = obras.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+        if (_obraId != null && !_acervo.any((o) => o['id'].toString() == _obraId)) {
+          _obraId = null;
+        }
       });
     } on DioException catch (e) {
       setState(() => _error = e.response?.data?.toString() ?? e.message);
@@ -63,10 +72,10 @@ class _BibliotecaOpsScreenState extends ConsumerState<BibliotecaOpsScreen> {
   }
 
   Future<void> _emprestar() async {
-    final obra = int.tryParse(_obraId.text.trim());
+    final obra = int.tryParse(_obraId ?? '');
     if (obra == null || obra < 1 || _leitor.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Informe obra_id e leitor')),
+        const SnackBar(content: Text('Escolha uma obra do acervo e informe o leitor')),
       );
       return;
     }
@@ -86,7 +95,7 @@ class _BibliotecaOpsScreenState extends ConsumerState<BibliotecaOpsScreen> {
             ? '${res.data['message']}'
             : 'Empréstimo registrado')),
       );
-      _obraId.clear();
+      _obraId = null;
       _leitor.clear();
       await _load();
     } on DioException catch (e) {
@@ -161,10 +170,21 @@ class _BibliotecaOpsScreenState extends ConsumerState<BibliotecaOpsScreen> {
                               children: [
                                 Text('Novo empréstimo', style: Theme.of(context).textTheme.titleMedium),
                                 const SizedBox(height: 12),
-                                TextField(
-                                  controller: _obraId,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(labelText: 'ID da obra (acervo)'),
+                                DropdownButtonFormField<String>(
+                                  key: ValueKey('obra-$_obraId'),
+                                  initialValue: _acervo.any((o) => o['id'].toString() == _obraId) ? _obraId : null,
+                                  decoration: const InputDecoration(labelText: 'Obra do acervo'),
+                                  items: [
+                                    for (final obra in _acervo)
+                                      DropdownMenuItem(
+                                        value: obra['id'].toString(),
+                                        child: Text(
+                                          '${obra['titulo'] ?? 'Obra'} · ${obra['disponiveis'] ?? 0} disp.',
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                  ],
+                                  onChanged: _busy ? null : (v) => setState(() => _obraId = v),
                                 ),
                                 const SizedBox(height: 10),
                                 TextField(
@@ -190,7 +210,7 @@ class _BibliotecaOpsScreenState extends ConsumerState<BibliotecaOpsScreen> {
                         const SizedBox(height: 16),
                         const SectionLabel('Registros'),
                         if (_itens.isEmpty)
-                          EntityTile(
+                          const EntityTile(
                             leading: IconWell(icon: Icons.inbox_outlined, color: IEducarTheme.inkSoft),
                             title: 'Nenhum empréstimo',
                             subtitle: 'Registre o primeiro acima.',

@@ -248,7 +248,7 @@ class _QrConfirmarScreenState extends ConsumerState<QrConfirmarScreen> {
             child: Text(
               _busy
                   ? (_status ?? 'Processando…')
-                  : (_status ?? 'Aponte a câmera para o QR da remessa'),
+                  : (_status ?? 'Aponte a câmera para o QR mostrado na entrega'),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: Colors.white,
@@ -270,21 +270,9 @@ class _QrConfirmarScreenState extends ConsumerState<QrConfirmarScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.92),
-                    foregroundColor: IEducarTheme.brandBlueDeep,
-                    minimumSize: const Size.fromHeight(48),
-                  ),
+                TextButton(
                   onPressed: _busy ? null : _planoBToken,
-                  icon: const Icon(Icons.keyboard_rounded),
-                  label: const Text('Inserir token (plano B)'),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Se o QR não ler, digite ou cole o token da nota/remessa.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 12),
+                  child: const Text('Câmera não leu'),
                 ),
               ],
             ),

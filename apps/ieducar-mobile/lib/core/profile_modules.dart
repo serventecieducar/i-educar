@@ -231,7 +231,7 @@ class ProfileModules {
     ModuleItem(
       id: 'almox_qr',
       title: 'Confirmar QR',
-      subtitle: 'Recebimento de remessa',
+      subtitle: 'Ler o QR da conferência',
       icon: Icons.qr_code_scanner,
       path: '/equipe/almox/confirmar',
       method: 'POST',

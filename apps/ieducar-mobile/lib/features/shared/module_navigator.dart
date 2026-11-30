@@ -7,7 +7,7 @@ import '../../core/profile_modules.dart';
 import '../equipe/biblioteca_ops_screen.dart';
 import '../equipe/abrir_carrinho_screen.dart';
 import '../familia/busca_ativa_screen.dart';
-import '../professor/turma_operacoes_screen.dart';
+import '../professor/diario_turma_screen.dart';
 import 'module_workspace_screen.dart';
 
 /// Abre a tela/fluxo certo para um módulo (inserts, carrinho, consultasin).
@@ -115,7 +115,7 @@ class ModuleNavigator {
         final nome = t['nome']?.toString() ?? t['nm_turma']?.toString() ?? 'Turma $id';
         await Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => TurmaOperacoesScreen(
+            builder: (_) => DiarioTurmaScreen(
               turmaId: id is int ? id : int.tryParse('$id') ?? 0,
               nome: nome,
             ),
@@ -157,7 +157,7 @@ class ModuleNavigator {
       final nome = escolhida['nome']?.toString() ?? escolhida['nm_turma']?.toString() ?? 'Turma $id';
       await Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => TurmaOperacoesScreen(
+          builder: (_) => DiarioTurmaScreen(
             turmaId: id is int ? id : int.tryParse('$id') ?? 0,
             nome: nome,
           ),

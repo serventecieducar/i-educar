@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 import '../shared/ui_kit.dart';
+import 'qr_exibir_screen.dart';
 
 /// Detalhe operacional de pedido almox: consultar, assinar etapa, ver QR.
 class PedidoDetailScreen extends ConsumerStatefulWidget {
@@ -90,6 +93,7 @@ class _PedidoDetailScreenState extends ConsumerState<PedidoDetailScreen> {
     final etapa = _acaoDoPedido('assinar')?['etapa']?.toString();
     if (etapa == null || etapa.isEmpty) return;
     setState(() => _busy = true);
+    var mostrarConferencia = false;
     try {
       final res = await ref.read(apiClientProvider).post(
         '/equipe/almox/pedidos/${widget.pedidoId}/assinar',
@@ -105,6 +109,7 @@ class _PedidoDetailScreenState extends ConsumerState<PedidoDetailScreen> {
             : 'Etapa assinada')),
       );
       await _load();
+      mostrarConferencia = etapa == 'entrega';
     } on DioException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -112,6 +117,9 @@ class _PedidoDetailScreenState extends ConsumerState<PedidoDetailScreen> {
       );
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+    if (mostrarConferencia && mounted) {
+      await _mostrarQr();
     }
   }
 
@@ -270,32 +278,39 @@ class _PedidoDetailScreenState extends ConsumerState<PedidoDetailScreen> {
     }
   }
 
+  bool get _entregaPendente => _acaoDoPedido('assinar')?['etapa']?.toString() == 'entrega';
+
+  bool get _prontoParaConferencia => _pedido?['status']?.toString() == 'entregue';
+
   Future<void> _verQr() async {
+    if (_entregaPendente && !_prontoParaConferencia) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Assine a entrega. Depois o QR abre para a unidade conferir.')),
+      );
+      return;
+    }
+    await _mostrarQr();
+  }
+
+  Future<void> _mostrarQr() async {
     setState(() => _busy = true);
     try {
       final res = await ref.read(apiClientProvider).get('/equipe/almox/pedidos/${widget.pedidoId}/qr');
       if (!mounted) return;
       final data = Map<String, dynamic>.from(res.data as Map);
-      await showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const WorkspaceHeader(
-                title: 'QR da remessa',
-                subtitle: 'Use o token na confirmação de recebimento.',
-              ),
-              EntityTile(
-                leading: const IconWell(icon: Icons.qr_code_2_rounded),
-                title: data['token']?.toString() ?? data['payload']?.toString() ?? 'QR gerado',
-                subtitle: data['message']?.toString() ?? data.toString(),
-                trailing: const SizedBox.shrink(),
-              ),
-            ],
+      final scan = data['payload_scan'];
+      final dados = scan is Map ? jsonEncode(scan) : jsonEncode({'token': data['token']});
+      final conferencia = _prontoParaConferencia;
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => QrExibirScreen(
+            dados: dados,
+            pedidoId: widget.pedidoId,
+            escola: data['escola']?.toString() ?? _pedido?['escola']?.toString() ?? 'Unidade',
+            titulo: conferencia ? 'Conferência na unidade' : 'QR da remessa',
+            instrucao: conferencia
+                ? 'Mostre este código para a pessoa da unidade. A leitura marca a conferência com a assinatura de quem leu.'
+                : 'Quem ler avança só a próxima etapa que o perfil dela permite.',
           ),
         ),
       );
@@ -315,8 +330,12 @@ class _PedidoDetailScreenState extends ConsumerState<PedidoDetailScreen> {
       appBar: AppBar(
         title: Text('Pedido #${widget.pedidoId}'),
         actions: [
-          if (_permitida('qr'))
-            IconButton(onPressed: _busy ? null : _verQr, icon: const Icon(Icons.qr_code_rounded), tooltip: 'QR'),
+          if (_permitida('qr') && !_entregaPendente)
+            IconButton(
+              onPressed: _busy ? null : _verQr,
+              icon: const Icon(Icons.qr_code_rounded),
+              tooltip: _prontoParaConferencia ? 'QR da conferência' : 'QR',
+            ),
           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh_rounded)),
         ],
       ),
@@ -400,11 +419,13 @@ class _PedidoDetailScreenState extends ConsumerState<PedidoDetailScreen> {
                                 icon: const Icon(Icons.local_shipping_outlined),
                                 label: Text(_acaoDoPedido('em_transito')?['rotulo']?.toString() ?? 'Marcar em trânsito'),
                               ),
-                            if (_permitida('qr'))
+                            if (_permitida('qr') && !_entregaPendente)
                               FilledButton.tonalIcon(
                                 onPressed: _busy ? null : _verQr,
                                 icon: const Icon(Icons.qr_code_rounded),
-                                label: Text(_acaoDoPedido('qr')?['rotulo']?.toString() ?? 'Remessa / QR'),
+                                label: Text(_prontoParaConferencia
+                                    ? 'Mostrar QR para conferência'
+                                    : (_acaoDoPedido('qr')?['rotulo']?.toString() ?? 'Remessa / QR')),
                               ),
                           ],
                         ),
@@ -426,6 +447,13 @@ class _PedidoDetailScreenState extends ConsumerState<PedidoDetailScreen> {
                                   _acaoDoPedido('assinar')?['rotulo']?.toString() ?? 'Assinar',
                                   style: Theme.of(context).textTheme.titleMedium,
                                 ),
+                                if (_entregaPendente) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'A entrega é sua. Depois o celular mostra o QR para a unidade conferir.',
+                                    style: Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                ],
                                 const SizedBox(height: 12),
                                 TextField(
                                   controller: _obs,
